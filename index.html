@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Digineos City — Góc Học Tập Tin Học 12 (Chủ Đề 3 &amp; Bài 6)</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Thanh điều hướng -->
+  <header>
+    <div class="container navbar">
+      <button type="button" class="logo" data-page="home">Digineos City</button>
+      <div class="nav-right">
+        <button type="button" class="back-city" data-page="home">← Quay lại thành phố</button>
+        <button type="button" class="theme-toggle" id="themeToggle" aria-label="Đổi giao diện sáng tối">Tối</button>
+        <button type="button" class="menu-toggle" hidden id="menuToggle" aria-label="Mở menu điều hướng" aria-expanded="false">☰</button>
+      </div>
+    </div>
+
+    <div class="mobile-drawer" id="mobileDrawer"></div>
+  </header>
+
+  <main>
+    <!-- ===================== TRANG 1: TRANG CHỦ ===================== -->
+    <section class="page active" id="page-home">
+      <div class="street" id="street">
+        <div class="st-sky"></div>
+        <div class="st-sun"></div>
+        <div class="st-layer" id="stFar"></div>
+        <div class="st-layer" id="stMid"></div>
+        <div class="st-world" id="stWorld"></div>
+        <div class="st-hud">
+          <div class="st-title" id="stTitle"></div>
+          <div class="st-hud-right">
+            <div class="st-drop">
+              <button type="button" class="st-btn" id="stPlacesBtn">Địa điểm đi ▾</button>
+              <div class="st-places" id="stPlaces" hidden></div>
+            </div>
+            <button type="button" class="st-btn" id="stTheme" aria-label="Đổi giao diện sáng tối">Tối</button>
+          </div>
+        </div>
+        <div class="st-hint" id="stHint">← → hoặc bấm vào phố để đi • đến một nơi, nút sẽ sáng lên</div>
+        <div class="st-edge st-edge-l" id="stEdgeL">‹</div>
+        <div class="st-edge st-edge-r" id="stEdgeR">›</div>
+        <div class="st-pads"><button type="button" id="padL">◀</button><button type="button" id="padR">▶</button></div>
+        <div class="st-panel" id="stPanel" hidden><div class="st-card" id="stCard"></div></div>
+      </div>
+    </section>
+
+    <!-- ===================== TRANG 2: NHẠC AI (SPOTIFY MINI × YOUTUBE MUSIC) ===================== -->
+    <section class="page" id="page-music">
+      <div class="page-body">
+        <div class="container">
+          <h2 class="place-title">Quán cà phê</h2>
+          <div class="section-header">
+            <span class="chapter-badge">Phòng trưng bày âm nhạc</span>
+            <h2>Sản Phẩm Âm Nhạc AI Của 6 Thành Viên</h2>
+            <p>Chọn một ca khúc trong danh sách phát bên phải để nghe trực tiếp hoặc mở bản gốc trên Suno.</p>
+          </div>
+
+          <div class="ytm-player" id="ytmPlayer">
+            <!-- Cột trái: Đang phát (Now Playing) -->
+            <div class="ytm-now">
+              <div class="ytm-art-wrap">
+                <div class="ytm-art" id="ytmArt">
+                  <div class="ytm-vinyl" id="ytmVinyl">
+                    <span class="ytm-art-code" id="ytmArtCode">AI #01</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="ytm-meta">
+                <span class="ytm-badge" id="ytmBadge">Track 01 / 06</span>
+                <h3 class="ytm-title" id="ytmTitle">Nụ Cười Cô Hà</h3>
+                <p class="ytm-artist" id="ytmArtist">Tác giả: Trần Duy Long</p>
+              </div>
+
+              <div class="ytm-progress-area">
+                <input type="range" id="ytmSeek" class="ytm-seek" min="0" max="100" value="0" step="0.1" aria-label="Thanh tiến trình phát nhạc">
+                <div class="ytm-times">
+                  <span id="ytmCurrent">0:00</span>
+                  <span id="ytmDuration">0:00</span>
+                </div>
+              </div>
+
+              <div class="ytm-controls">
+                <button type="button" class="ytm-icon-btn" id="ytmShuffle" title="Phát ngẫu nhiên" aria-label="Phát ngẫu nhiên"></button>
+                <button type="button" class="ytm-icon-btn" id="ytmPrev" title="Bài trước" aria-label="Bài trước">⏮</button>
+                <button type="button" class="ytm-play-btn" id="ytmPlay" title="Phát / Tạm dừng" aria-label="Phát hoặc tạm dừng">▶</button>
+                <button type="button" class="ytm-icon-btn" id="ytmNext" title="Bài tiếp theo" aria-label="Bài tiếp theo">⏭</button>
+                <button type="button" class="ytm-icon-btn" id="ytmRepeat" title="Lặp lại danh sách" aria-label="Lặp lại"></button>
+              </div>
+
+              <div class="ytm-bottom-row">
+                <div class="ytm-volume">
+                  <button type="button" class="ytm-mute-btn" id="ytmMute" aria-label="Tắt/mở tiếng"></button>
+                  <input type="range" id="ytmVol" class="ytm-vol-slider" min="0" max="1" step="0.05" value="0.9" aria-label="Âm lượng">
+                </div>
+                <a class="ytm-suno-link" id="ytmSunoLink" href="#" target="_blank" rel="noopener noreferrer">Mở trên Suno ↗</a>
+              </div>
+
+              <div class="ytm-status" id="ytmStatus" hidden></div>
+            </div>
+
+            <!-- Cột phải: Danh sách phát (Up Next) -->
+            <div class="ytm-queue">
+              <div class="ytm-queue-header">
+                <span class="ytm-tab-active">Tiếp theo</span>
+                <span class="ytm-queue-count">6 bài hát • Nhóm 3</span>
+              </div>
+              <div class="ytm-list" id="ytmList" role="list"></div>
+            </div>
+          </div>
+
+          <audio id="ytmAudio" preload="metadata"></audio>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== TRANG 3: LÝ THUYẾT BÀI 6 ===================== -->
+    <section class="page" id="page-lesson">
+      <div class="page-body">
+        <div class="container">
+          <h2 class="place-title">Thư viện</h2>
+          <div class="section-header">
+            <span class="chapter-badge">Chủ đề 3: Đạo đức, pháp luật và văn hóa trong môi trường số</span>
+            <h2>Bài 6: Giao Tiếp Và Ứng Xử Trong Không Gian Mạng</h2>
+            <p>Tóm tắt nội dung trọng tâm sách giáo khoa Tin học 12 (Kết nối tri thức).</p>
+          </div>
+
+          <div class="theory-grid">
+            <div class="theory-card">
+              <h3>1. Giao tiếp trong không gian mạng</h3>
+              <ul>
+                <li><strong>Khái niệm:</strong> Là môi trường được tạo ra nhờ các mạng máy tính (lớn nhất là Internet), hỗ trợ giao tiếp qua mạng xã hội, thư điện tử, diễn đàn, gọi video...</li>
+                <li><strong>Ưu điểm:</strong> Thuận tiện mọi lúc mọi nơi, tiết kiệm thời gian và chi phí, mở rộng kết nối xã hội, đa dạng công cụ.</li>
+                <li><strong>Nhược điểm:</strong> Thiếu tín hiệu phi ngôn ngữ (nét mặt, giọng điệu) nên dễ hiểu lầm; tiềm ẩn rủi ro lộ thông tin cá nhân và tài khoản giả mạo.</li>
+              </ul>
+            </div>
+
+            <div class="theory-card">
+              <h3>2. Ứng xử nhân văn trong không gian mạng</h3>
+              <ul>
+                <li><strong>Tôn trọng:</strong> Không phát tán thông tin riêng tư của người khác khi chưa được phép; không châm chọc, xúc phạm quan điểm khác biệt.</li>
+                <li><strong>Lịch sự &amp; Cẩn trọng:</strong> Dùng ngôn từ đúng mực; kiểm chứng thông tin chính xác trước khi chia sẻ để tránh lan truyền tin giả.</li>
+                <li><strong>Thấu hiểu &amp; Hỗ trợ:</strong> Đặt mình vào hoàn cảnh người khác, sẵn sàng giúp đỡ và không tiếp tay cho hành vi bắt nạt trực tuyến.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="activity-buttons">
+            <button type="button" class="act-pill-btn" data-page="act1">Hoạt động 1: Mini Game</button>
+            <button type="button" class="act-pill-btn" data-page="act2">Hoạt động 2: Trắc nghiệm</button>
+            <button type="button" class="act-pill-btn" data-page="act3">Hoạt động 3: Đúng / Sai</button>
+            <button type="button" class="act-pill-btn" data-page="act4">Hoạt động 4</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== TRANG 4: HOẠT ĐỘNG 1 ===================== -->
+    <section class="page" id="page-act1">
+      <div class="page-body">
+        <div class="container">
+          <h2 class="place-title">Game Centre</h2>
+          <div class="back-bar">
+            <button type="button" class="back-btn" data-page="lesson">Xem lại Lý thuyết</button>
+          </div>
+          <div class="activity-card">
+            <div class="activity-header"><h3>Hoạt động 1: Mini Game • Bắt tin rơi</h3></div>
+            <div class="fall-app" id="fall-app"></div>
+          </div>
+          <div class="act-switcher">
+            <button type="button" class="act-pill-btn active" data-page="act1">Hoạt động 1: Mini Game</button>
+            <button type="button" class="act-pill-btn" data-page="act2">Hoạt động 2: Trắc nghiệm</button>
+            <button type="button" class="act-pill-btn" data-page="act3">Hoạt động 3: Đúng / Sai</button>
+            <button type="button" class="act-pill-btn" data-page="act4">Hoạt động 4</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== TRANG 5: HOẠT ĐỘNG 2 ===================== -->
+    <section class="page" id="page-act2">
+      <div class="page-body">
+        <div class="container">
+          <h2 class="place-title">Tòa nhà công nghệ</h2>
+          <div class="back-bar">
+            <button type="button" class="back-btn" data-page="lesson">Xem lại Lý thuyết</button>
+          </div>
+          <div class="activity-card">
+            <div class="activity-header"><h3>Hoạt động 2: Bộ 15 Câu Trắc Nghiệm Bài 6</h3></div>
+            <div class="quiz-shell" id="quiz-mcq">
+              <div class="quiz-main"></div>
+              <aside class="quiz-side">
+                <strong class="side-title">Bảng chọn nhanh (15 câu)</strong>
+                <div class="num-grid"></div>
+                <div class="legend"><span><i class="lg-none"></i>Chưa làm</span><span><i class="lg-done"></i>Đã làm</span><span><i class="lg-now"></i>Đang xem</span></div>
+                <div class="side-progress"></div>
+                <div class="side-msg"></div>
+                <div class="side-score"></div>
+                <div class="side-actions">
+                  <button type="button" class="btn btn-submit">Nộp bài &amp; Xem điểm</button>
+                  <button type="button" class="btn btn-shuffle">Đảo câu hỏi</button>
+                  <button type="button" class="btn btn-reset">↺ Làm lại</button>
+                </div>
+              </aside>
+            </div>
+          </div>
+          <div class="act-switcher">
+            <button type="button" class="act-pill-btn" data-page="act1">Hoạt động 1: Mini Game</button>
+            <button type="button" class="act-pill-btn active" data-page="act2">Hoạt động 2: Trắc nghiệm</button>
+            <button type="button" class="act-pill-btn" data-page="act3">Hoạt động 3: Đúng / Sai</button>
+            <button type="button" class="act-pill-btn" data-page="act4">Hoạt động 4</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== TRANG 6: HOẠT ĐỘNG 3 ===================== -->
+    <section class="page" id="page-act3">
+      <div class="page-body">
+        <div class="container">
+          <h2 class="place-title">Tòa nhà công nghệ</h2>
+          <div class="back-bar">
+            <button type="button" class="back-btn" data-page="lesson">Xem lại Lý thuyết</button>
+          </div>
+          <div class="activity-card">
+            <div class="activity-header"><h3>Hoạt động 3: Bài Tập Tình Huống Đúng / Sai (Bài 6)</h3></div>
+            <div class="quiz-shell" id="quiz-tf">
+              <div class="quiz-main"></div>
+              <aside class="quiz-side">
+                <strong class="side-title">Bảng chọn nhanh (4 câu)</strong>
+                <div class="num-grid"></div>
+                <div class="legend"><span><i class="lg-none"></i>Chưa làm</span><span><i class="lg-done"></i>Đã làm</span><span><i class="lg-now"></i>Đang xem</span></div>
+                <div class="side-progress"></div>
+                <div class="side-msg"></div>
+                <div class="side-score"></div>
+                <div class="side-actions">
+                  <button type="button" class="btn btn-submit">Nộp bài &amp; Xem điểm</button>
+                  <button type="button" class="btn btn-shuffle">Đảo câu hỏi</button>
+                  <button type="button" class="btn btn-reset">↺ Làm lại</button>
+                </div>
+              </aside>
+            </div>
+          </div>
+          <div class="act-switcher">
+            <button type="button" class="act-pill-btn" data-page="act1">Hoạt động 1: Mini Game</button>
+            <button type="button" class="act-pill-btn" data-page="act2">Hoạt động 2: Trắc nghiệm</button>
+            <button type="button" class="act-pill-btn active" data-page="act3">Hoạt động 3: Đúng / Sai</button>
+            <button type="button" class="act-pill-btn" data-page="act4">Hoạt động 4</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== TRANG 7: HOẠT ĐỘNG 4 ===================== -->
+    <section class="page" id="page-act4">
+      <div class="page-body">
+        <div class="container">
+          <h2 class="place-title">Tòa soạn kiểm chứng</h2>
+          <div class="back-bar">
+            <button type="button" class="back-btn" data-page="lesson">Xem lại Lý thuyết</button>
+          </div>
+          <div class="activity-card">
+            <div class="activity-header"><h3>Hoạt động 4: Phòng điều tra tin giả &amp; lừa đảo</h3></div>
+            <div class="inv-app" id="inv-app"></div>
+          </div>
+          <div class="act-switcher">
+            <button type="button" class="act-pill-btn" data-page="act1">Hoạt động 1: Mini Game</button>
+            <button type="button" class="act-pill-btn" data-page="act2">Hoạt động 2: Trắc nghiệm</button>
+            <button type="button" class="act-pill-btn" data-page="act3">Hoạt động 3: Đúng / Sai</button>
+            <button type="button" class="act-pill-btn active" data-page="act4">Hoạt động 4</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Thanh Mini Player cố định dưới đáy khi nghe nhạc ở trang khác -->
+  <div class="mini-bar" id="miniBar" hidden>
+    <div class="container mini-inner">
+      <div class="mini-info" id="miniOpenMusic" title="Quay lại Trang Nhạc AI">
+        <div class="mini-dot" id="miniDot">♫</div>
+        <div>
+          <strong id="miniTitle">Nụ Cười Cô Hà</strong>
+          <span id="miniArtist">Trần Duy Long</span>
+        </div>
+      </div>
+      <div class="mini-controls">
+        <button type="button" id="miniMin" aria-label="Thu nhỏ">−</button>
+        <button type="button" id="miniPrev" aria-label="Bài trước">⏮</button>
+        <button type="button" class="mini-play" id="miniPlay" aria-label="Phát hoặc tạm dừng">▶</button>
+        <button type="button" id="miniNext" aria-label="Bài tiếp theo">⏭</button>
+        <button type="button" id="miniStop" aria-label="Tắt nhạc">✕</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="container">
+      <p>Dự án Nhóm Tin Học 12 • Chủ đề 3 — Bài 6: Giao tiếp và ứng xử trong không gian mạng</p>
+      <p>Thực hiện bởi Nhóm 3: Trần Duy Long, Nguyễn Minh Phúc, Lê Thị Thu Thảo, Trương Thị Thu Hảo, Đào Duy Phúc, Huỳnh Dương Minh Khôi</p>
+    </div>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+  <script src="street.js"></script>
+  <script src="game1.js"></script>
+  <script>
+    // Kiểm tra nhanh: báo ngay nếu thiếu file nào (chỉ hiện khi có lỗi)
+    window.addEventListener("load", function () {
+      var miss = [];
+      if (!getComputedStyle(document.documentElement).getPropertyValue("--primary").trim()) miss.push("style.css");
+      if (typeof TRACKS === "undefined") miss.push("data.js");
+      if (typeof showPage === "undefined") miss.push("app.js");
+      if (!document.querySelector(".bld")) miss.push("street.js");
+      if (typeof FALL_DATA === "undefined") miss.push("data.js (bản mới)");
+      if (!miss.length) return;
+      var b = document.createElement("div");
+      b.style.cssText = "position:fixed;left:0;right:0;top:0;z-index:99999;background:#b91c1c;color:#fff;padding:10px 16px;font:600 14px system-ui";
+      b.textContent = "Chưa nạp được: " + miss.join(", ") + ". Kiểm tra tên file và vị trí (cùng thư mục với index.html), rồi bấm Ctrl+F5.";
+      document.body.appendChild(b);
+    });
+  </script>
+</body>
+</html>

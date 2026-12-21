@@ -1,0 +1,225 @@
+// ===================== PHỐ ĐI BỘ (TRANG CHỦ) =====================
+(function () {
+  const WORLD = 3000, SPEED = 300;
+  const PLACES = [
+    { id: "bus", name: "Bến xe buýt", x: 260, w: 168, h: 148, kind: "bus", btn: "Xem bảng thông báo" },
+    { id: "cafe", name: "Quán cà phê", x: 694, w: 200, h: 168, c: "#d97706", page: "music", btn: "Vào quán cà phê" },
+    { id: "lib", name: "Thư viện", x: 1160, w: 232, h: 208, c: "#7c3aed", page: "lesson", btn: "Vào Thư viện" },
+    { id: "play", name: "Game Centre", x: 1636, w: 220, h: 168, c: "#db2777", page: "act1", btn: "Vào khu vui chơi" },
+    { id: "tech", name: "Tòa nhà công nghệ", x: 2116, w: 240, h: 320, c: "#2563eb", choices: [["act2", "Trắc nghiệm"], ["act3", "Đúng / Sai"]], btn: "Vào tòa nhà" },
+    { id: "news", name: "Tòa soạn kiểm chứng", x: 2602, w: 232, h: 240, c: "#0d9488", page: "act4", btn: "Vào tòa soạn" }
+  ];
+  // ---------- Sprite PNG pixel art từ assets/ (lưới gốc, hiển thị nearest-neighbor) ----------
+  const PX = 4;
+  const IMG = {
+    stand: "assets/character/student_idle.png",
+    blink: "assets/character/student_idle_blink.png",
+    w1: "assets/character/student_walk_1.png",
+    w2: "assets/character/student_walk_2.png",
+    w3: "assets/character/student_walk_3.png",
+    w4: "assets/character/student_walk_4.png",
+    w5: "assets/character/student_walk_5.png",
+    w6: "assets/character/student_walk_6.png",
+    tree: "assets/environment/round_tree.png",
+    pine: "assets/environment/pine_tree.png",
+    cloud: "assets/environment/cloud.png",
+    lamp: "assets/environment/street_lamp.png",
+    lampNight: "assets/environment/street_lamp_night.png",
+    bench: "assets/environment/stone_bench.png",
+    flowers: "assets/environment/flower_bush.png",
+    bus: "assets/environment/city_bus.png",
+    busNight: "assets/environment/city_bus_night.png",
+    car: (c) => ({
+      "#22d3ee": "assets/environment/car_cyan.png",
+      "#ef4444": "assets/environment/car_red.png",
+      "#fbbf24": "assets/environment/car_yellow.png",
+      "#e2e8f0": "assets/environment/car_white.png"
+    }[c] || "assets/environment/car_cyan.png"),
+    carNight: (c) => ({
+      "#22d3ee": "assets/environment/car_cyan_night.png",
+      "#ef4444": "assets/environment/car_red_night.png",
+      "#fbbf24": "assets/environment/car_yellow_night.png",
+      "#e2e8f0": "assets/environment/car_white_night.png"
+    }[c] || "assets/environment/car_cyan_night.png")
+  };
+  // Vị trí biển tên trong ảnh (điểm ảnh gốc: cột, hàng, rộng, cao) để chữ HTML nằm đúng trên bảng vẽ sẵn
+  const SIGN = { bus: [2, 5, 38, 4], cafe: [2, 11, 46, 8], lib: [5, 9, 48, 6], play: [3, 6, 49, 12], tech: [5, 9, 50, 9], news: [4, 9, 50, 7] };
+  const BOARD = [9, 13, 24, 10];
+  const DONE_MAP = { play: ["act1"], tech: ["act2", "act3"], news: ["act4"] };
+  const DONE = new Set();
+  try { JSON.parse(sessionStorage.getItem("done-acts") || "[]").forEach((x) => DONE.add(x)); } catch (e) { /* bỏ qua */ }
+  const BLD_ASSET = { bus: "bus", cafe: "cafe", lib: "library", play: "play", tech: "tech", news: "news" };
+  const box = ([c, r, w, h]) => "left:" + c * PX + "px;top:" + r * PX + "px;width:" + w * PX + "px;height:" + h * PX + "px";
+  // Tải trước ảnh để đổi khung đi bộ và đổi ngày/đêm không bị chớp
+  [IMG.stand, IMG.blink, IMG.w1, IMG.w2, IMG.w3, IMG.w4, IMG.w5, IMG.w6, IMG.lampNight, IMG.busNight]
+    .concat(Object.keys(BLD_ASSET).reduce((l, k) => l.concat(["day", "night"].map((n) => "assets/buildings/" + BLD_ASSET[k] + "_" + n + ".png")), []))
+    .concat(["assets/backgrounds/city_far_day.png", "assets/backgrounds/city_far_night.png", "assets/backgrounds/city_mid_day.png", "assets/backgrounds/city_mid_night.png"])
+    .concat(["#22d3ee", "#ef4444", "#fbbf24", "#e2e8f0"].flatMap((c) => [IMG.car(c), IMG.carNight(c)]))
+    .forEach((u) => { new Image().src = u; });
+  const $ = (id) => document.getElementById(id);
+  const home = $("page-home"), world = $("stWorld"), far = $("stFar"), mid = $("stMid");
+  const charEl = document.createElement("div"), btn = document.createElement("button");
+  const S = { x: PLACES[0].x, dir: 1, target: null, left: false, right: false, cam: 0, active: null, wasHome: null, last: 0 };
+
+  document.title = CITY_NAME + " • Tin học 12, Bài 6";
+  document.querySelectorAll(".logo").forEach((l) => (l.textContent = CITY_NAME + " - " + CITY_SUB));
+  $("stTitle").textContent = CITY_NAME + " - " + CITY_SUB;
+
+  // ---------- Dựng cảnh ----------
+  let html = '<div class="st-ground" style="width:' + WORLD + 'px"></div>';
+  const rnd = (i) => { const t = Math.sin(i * 12.9898) * 43758.5453; return t - Math.floor(t); };
+  for (let x = 120; x < WORLD; x += 110 + rnd(x) * 90) {                       // cây
+    if (PLACES.some((p) => Math.abs(p.x - x) < p.w / 2 + 40)) continue;
+    const pine = rnd(x + 2) > .5, k = 3 + Math.floor(rnd(x + 1) * 2);
+    html += '<img class="deco px" src="' + (pine ? IMG.pine : IMG.tree) + '" style="left:' + x + 'px;width:' + (pine ? 14 : 16) * k + 'px" alt="">';
+  }
+  [539, 989, 1471, 1941, 2431, 2760].forEach((x) => { html += '<img class="deco px night-swap" src="' + IMG.lamp + '" data-day-src="' + IMG.lamp + '" data-night-src="' + IMG.lampNight + '" style="left:' + x + 'px;width:32px;height:120px" alt=""><i class="lamp-glow" style="left:' + (x - 64) + 'px"></i>'; });   // đèn đường
+  [421, 871, 1353, 1823, 2313].forEach((x) => {
+    html += '<img class="deco px" src="' + IMG.bench + '" style="left:' + x + 'px;width:96px;height:48px" alt="">';
+  });
+  [349, 799, 1281, 1751, 2241].forEach((x) => {
+    html += '<img class="deco px" src="' + IMG.flowers + '" style="left:' + x + 'px;width:64px;height:40px" alt="">';
+  });
+  ["#22d3ee", "#ef4444", "#fbbf24", "#e2e8f0"].forEach((c, i) =>
+    (html += '<div class="car" style="left:0;width:96px;--len:' + (WORLD + 400) + 'px;animation-duration:' + [7.5, 6.2, 8.4, 5.7][i] + 's;animation-delay:' + -i * 3.1 + 's;bottom:calc(var(--gh) * ' + (0.03 + (i % 2) * 0.07) + ')"><img class="px night-swap" src="' + IMG.car(c) + '" data-day-src="' + IMG.car(c) + '" data-night-src="' + IMG.carNight(c) + '" alt=""><i class="beam"></i></div>'));
+  html += '<div class="car" style="left:0;width:160px;--len:' + (WORLD + 500) + 'px;animation-duration:9.8s;animation-delay:-4s;bottom:calc(var(--gh) * .03)"><img class="px night-swap" src="' + IMG.bus + '" data-day-src="' + IMG.bus + '" data-night-src="' + IMG.busNight + '" alt=""><i class="beam"></i></div>';
+  PLACES.forEach((p, i) => {
+    const b = !!p.kind, assetName = BLD_ASSET[p.id];
+    html += '<div class="zone" data-z="' + i + '" style="left:' + (p.x - p.w / 2 - 30) + "px;width:" + (p.w + 60) + 'px"></div>';
+    html += `<div class="bld ${p.kind || ""}" data-i="${i}" style="left:${p.x - p.w / 2}px;width:${p.w}px;height:${p.h}px;--bg:url(assets/buildings/${assetName}_day.png);--bgn:url(assets/buildings/${assetName}_night.png)">` +
+      '<div class="sign" style="' + box(SIGN[p.id]) + '">' + p.name + "</div>" +
+      (b ? '<div class="board" style="' + box(BOARD) + '">THÔNG BÁO</div>' : "") +
+      (p.id === "cafe" ? '<i class="note-fx n1"></i><i class="note-fx n2"></i><i class="note-fx n3"></i>' : "") +
+      (DONE_MAP[p.id] ? '<i class="flag-fx" data-flag="' + p.id + '"></i>' : "") + "</div>";
+  });
+  world.innerHTML = html;
+  function syncNightSprites() {
+    const night = document.body.classList.contains("dark");
+    world.querySelectorAll("img[data-day-src][data-night-src]").forEach((img) => {
+      const src = night ? img.dataset.nightSrc : img.dataset.daySrc;
+      if (img.getAttribute("src") !== src) img.src = src;
+    });
+  }
+  syncNightSprites();
+  const themeLbl = () => { const b = document.getElementById("stTheme"); if (b) b.textContent = document.body.classList.contains("dark") ? "Sáng" : "Tối"; };
+  themeLbl(); new MutationObserver(themeLbl).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  new MutationObserver(syncNightSprites).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  let stars = "";
+  for (let i = 0; i < 80; i++) stars += '<i class="star" style="left:' + (rnd(i * 3 + 1) * 100) + "%;top:" + (rnd(i * 7 + 2) * 58) + "%;width:" + (2 + Math.floor(rnd(i) * 3)) + "px;height:" + (2 + Math.floor(rnd(i) * 3)) + "px;animation-delay:" + (rnd(i * 5) * 3) + 's"></i>';
+  document.querySelector(".st-sky").innerHTML = stars;
+  charEl.className = "hero-char"; charEl.innerHTML = '<img class="px" width="64" height="96" alt="">'; const charImg = charEl.firstChild; charImg.src = IMG.stand; world.appendChild(charEl);
+  btn.className = "act-btn"; btn.hidden = true; world.appendChild(btn);
+  world.style.width = WORLD + "px";
+  // Dải background pixel art lặp ngang, song song với chiều cuộn của phố.
+  far.innerHTML = ""; mid.innerHTML = "";
+  far.style.width = mid.style.width = WORLD + "px";
+  far.classList.add("city-bg-layer", "city-bg-far");
+  mid.classList.add("city-bg-layer", "city-bg-mid");
+
+  // ---------- Bảng điều khiển / hộp thoại ----------
+  const panel = $("stPanel"), card = $("stCard");
+  function openPanel(htmlStr) { card.innerHTML = htmlStr; panel.hidden = false; $("stHint").classList.add("off"); }
+  function closePanel() { panel.hidden = true; }
+  const closeBtn = '<button type="button" data-close>Đóng</button>';
+  function busPanel() {
+    openPanel("<h3>Bảng thông báo</h3>" + '<div class="st-members">' +
+      MEMBERS.map((m) => '<div class="st-m"><b>' + esc(m.name) + "</b>" + (m.dob ? "<span>Ngày sinh: " + esc(m.dob) + "</span>" : "") + (m.hobby ? "<span>Sở thích: " + esc(m.hobby) + "</span>" : "") + "</div>").join("") + "</div>" +
+      '<div class="st-row">' + closeBtn + "</div>");
+  }
+  function choicePanel(p) {
+    openPanel("<h3>" + p.name.replace("<br>", " • ") + '</h3><div class="sub">Chọn một cửa để vào</div><div class="st-row" style="justify-content:flex-start">' +
+      p.choices.map(([pg, l]) => '<button type="button" class="main" data-page="' + pg + '">' + l + "</button>").join("") + closeBtn + "</div>");
+  }
+  function act(p) {
+    if (!p) return;
+    $("stHint").classList.add("off");
+    if (p.page) showPage(p.page); else if (p.choices) choicePanel(p); else busPanel();
+  }
+  panel.addEventListener("click", (e) => {
+    if (e.target === panel || e.target.closest("[data-close]") || e.target.closest("[data-page]")) closePanel();
+  });
+
+  // ---------- "Địa điểm đi" ----------
+  const places = $("stPlaces");
+  places.innerHTML = '<button type="button" data-bus>Bảng thông báo</button><button type="button" data-page="music">Quán cà phê</button><button type="button" data-page="lesson">Thư viện</button><button type="button" data-page="act1">Game Centre</button><button type="button" data-page="act2">Tòa công nghệ: Trắc nghiệm</button><button type="button" data-page="act3">Tòa công nghệ: Đúng / Sai</button><button type="button" data-page="act4">Tòa soạn kiểm chứng</button>';
+  $("stPlacesBtn").addEventListener("click", (e) => { e.stopPropagation(); places.hidden = !places.hidden; });
+  places.addEventListener("click", (e) => { places.hidden = true; if (e.target.closest("[data-bus]")) busPanel(); });
+  document.addEventListener("click", (e) => { if (!e.target.closest(".st-drop")) places.hidden = true; });
+  $("stTheme").addEventListener("click", () => themeToggle.click());
+
+  // ---------- Điều khiển ----------
+  btn.addEventListener("click", (e) => { e.stopPropagation(); act(S.active); });
+  world.addEventListener("click", (e) => {
+    if (e.target === btn || btn.contains(e.target)) return;
+    const b = e.target.closest(".bld");
+    S.target = b ? PLACES[+b.dataset.i].x : Math.max(40, Math.min(WORLD - 40, e.clientX + S.cam));
+  });
+  const homeOn = () => home.classList.contains("active");
+  document.addEventListener("keydown", (e) => {
+    if (!homeOn() || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === "Escape") { closePanel(); places.hidden = true; return; }
+    if (!panel.hidden) return;
+    const k = e.key.toLowerCase();
+    if (k === "arrowleft" || k === "a") { S.left = true; e.preventDefault(); }
+    else if (k === "arrowright" || k === "d") { S.right = true; e.preventDefault(); }
+    else if (["arrowup", "w", "e", "enter", " "].includes(k) && S.active && document.activeElement.tagName !== "BUTTON") { e.preventDefault(); act(S.active); }
+  });
+  document.addEventListener("keyup", (e) => {
+    const k = e.key.toLowerCase();
+    if (k === "arrowleft" || k === "a") S.left = false;
+    if (k === "arrowright" || k === "d") S.right = false;
+  });
+  [["padL", "left"], ["padR", "right"]].forEach(([id, key]) => {
+    const el = $(id);
+    el.addEventListener("pointerdown", (e) => { e.preventDefault(); S[key] = true; });
+    ["pointerup", "pointerleave", "pointercancel"].forEach((ev) => el.addEventListener(ev, () => (S[key] = false)));
+  });
+
+  // ---------- Vòng lặp ----------
+  function frame(t) {
+    requestAnimationFrame(frame);
+    const on = homeOn();
+    if (on !== S.wasHome) { document.body.classList.toggle("on-home", on); S.wasHome = on; S.last = t; }
+    if (!on) return;
+    const dt = Math.min(0.05, (t - S.last) / 1000 || 0); S.last = t;
+    let v = (S.right ? 1 : 0) - (S.left ? 1 : 0);
+    if (v) S.target = null;
+    else if (S.target !== null && panel.hidden) {
+      const d = S.target - S.x;
+      if (Math.abs(d) < 6) { S.x = S.target; S.target = null; } else v = Math.sign(d);
+    }
+    if (v) { S.x = Math.max(40, Math.min(WORLD - 40, S.x + v * SPEED * dt)); S.dir = v; }
+    world.classList.toggle("music-on", typeof ytmAudio !== "undefined" && !ytmAudio.paused);
+    charEl.classList.toggle("walk", !!v);
+    charImg.src = v ? [IMG.w1, IMG.w2, IMG.w3, IMG.w4, IMG.w5, IMG.w6][Math.floor(t / 115) % 6] : (t % 3000 < 150 ? IMG.blink : IMG.stand);
+    charImg.style.transform = S.dir < 0 ? "scaleX(-1)" : "";
+    charEl.style.left = S.x + "px";
+    const vw = home.clientWidth || innerWidth, maxCam = Math.max(0, WORLD - vw);
+    S.cam = Math.max(0, Math.min(maxCam, S.x - vw / 2));
+    world.style.transform = "translateX(" + -S.cam + "px)";
+    mid.style.transform = "translateX(" + -S.cam * 0.5 + "px)";
+    far.style.transform = "translateX(" + -S.cam * 0.25 + "px)";
+    $("stEdgeL").style.opacity = S.cam > 20 ? 0.8 : 0; $("stEdgeR").style.opacity = S.cam < maxCam - 20 ? 0.8 : 0;
+    const a = PLACES.find((p) => Math.abs(S.x - p.x) <= p.w / 2 + 30) || null;
+    if (a !== S.active) {
+      S.active = a;
+      world.querySelectorAll(".zone").forEach((z) => z.classList.toggle("on", !!a && PLACES[+z.dataset.z] === a));
+      world.querySelectorAll(".bld").forEach((b) => b.classList.toggle("on", !!a && PLACES[+b.dataset.i] === a));
+      btn.hidden = !a;
+      if (a) { btn.innerHTML = a.btn + "<small>↑ hoặc Enter</small>"; btn.style.left = a.x + "px"; btn.style.bottom = "calc(var(--gh) + " + (a.h + 28) + "px)"; }
+    }
+  }
+  function showFlags() {
+    world.querySelectorAll(".flag-fx").forEach((f) => f.classList.toggle("on", DONE_MAP[f.dataset.flag].every((x) => DONE.has(x))));
+    const all = ["act1", "act2", "act3", "act4"].every((x) => DONE.has(x));
+    $("stTitle").textContent = CITY_NAME + " - " + CITY_SUB + (all ? " (đã hoàn thành)" : "");
+  }
+  window.markDone = (id) => {
+    DONE.add(id);
+    try { sessionStorage.setItem("done-acts", JSON.stringify([...DONE])); } catch (e) { /* bỏ qua */ }
+    showFlags();
+  };
+  showFlags();
+  window.PX_IMG = IMG;   // chia sẻ sprite pixel cho minigame
+  requestAnimationFrame(frame);
+})();
