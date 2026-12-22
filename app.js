@@ -101,6 +101,8 @@ const ytmNext = document.getElementById("ytmNext");
 const ICO = (p) => '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">' + p + "</svg>";
 const ICON_VOL = ICO('<path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/>');
 const ICON_MUTED = ICO('<path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="m22 9-6 6M16 9l6 6"/>');
+const ICON_PLAY = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/></svg>';
+const ICON_PAUSE = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor" stroke="none"/></svg>';
 const ytmShuffle = document.getElementById("ytmShuffle");
 const ytmRepeat = document.getElementById("ytmRepeat");
 const ytmMute = document.getElementById("ytmMute");
@@ -185,8 +187,8 @@ function loadTrack(idx, autoPlay) {
 function updatePlaylistHighlight() {
   const playing = !ytmAudio.paused && !ytmAudio.ended;
   ytmPlayer.classList.toggle("is-playing", playing);
-  ytmPlay.textContent = playing ? "⏸" : "▶";
-  miniPlay.textContent = playing ? "⏸" : "▶";
+  ytmPlay.innerHTML = playing ? ICON_PAUSE : ICON_PLAY;
+  miniPlay.innerHTML = playing ? ICON_PAUSE : ICON_PLAY;
 
   ytmList.querySelectorAll(".ytm-row").forEach((row) => {
     const active = Number(row.dataset.idx) === trackIdx;
@@ -318,11 +320,7 @@ function shuffled(arr) {
 }
 
 function comment(ratio) {
-  if (ratio === 1) return "Tuyệt đối! Đúng hết luôn — bạn xứng đáng là công dân số gương mẫu của không gian mạng!";
-  if (ratio >= 0.8) return "Quá đỉnh! Chỉ lệch vài chút xíu thôi, xem lại mấy câu đỏ là max điểm liền.";
-  if (ratio >= 0.6) return "Khá ổn rồi đó! Xem lại các câu sai rồi thử lại, điểm sẽ bay lên nhanh thôi.";
-  if (ratio >= 0.4) return "Hơi chênh vênh một chút! Đọc lại lý thuyết Bài 6 rồi bấm Làm lại nhé.";
-  return "Đừng buồn nha, ai cũng có lần đầu! Ôn lại Bài 6 rồi quay lại chinh phục nhé.";
+  return t(ratio === 1 ? "cm5" : ratio >= 0.8 ? "cm4" : ratio >= 0.6 ? "cm3" : ratio >= 0.4 ? "cm2" : "cm1");
 }
 
 function createQuiz(rootId, type) {
@@ -447,6 +445,7 @@ function createQuiz(rootId, type) {
     }
     submitted = true;
     if (window.markDone) markDone(type === "mcq" ? "act2" : "act3");
+    saveQ();
     showMsg("");
     main.classList.add("locked");
     main.querySelectorAll("input").forEach((i) => (i.disabled = true));
@@ -491,6 +490,8 @@ function createQuiz(rootId, type) {
     main.scrollTo({ top: 0, behavior: "smooth" });
   }
 
+  const SK = "quiz-" + type;
+  const saveQ = () => safeStore.set("localStorage", SK, JSON.stringify({ n: DATA.length, order, answers, submitted }));
   function resetState(doShuffle, keepOrder) {
     submitted = false; warned = false; current = 0;
     main.classList.remove("locked"); sideScore.style.display = "none"; btnSubmit.disabled = false;
@@ -498,6 +499,7 @@ function createQuiz(rootId, type) {
     if (!keepOrder) buildOrder(doShuffle);
     render();
     main.scrollTo({ top: 0, behavior: "auto" });
+    saveQ();
   }
 
   main.addEventListener("change", (e) => {
@@ -507,14 +509,21 @@ function createQuiz(rootId, type) {
     const pos = Number(card.dataset.pos), q = order[pos].q;
     if (type === "mcq") answers[q] = Number(inp.value);
     else answers[q][Number(inp.closest(".tf-row").dataset.i)] = inp.value === "1";
-    current = pos; warned = false; showMsg(""); refresh();
+    current = pos; warned = false; showMsg(""); refresh(); saveQ();
   });
   main.addEventListener("scroll", updateCurrent, { passive: true });
   grid.addEventListener("click", (e) => { const b = e.target.closest(".num-btn"); if (b) goTo(Number(b.dataset.pos)); });
   btnSubmit.addEventListener("click", submit);
   btnShuffle.addEventListener("click", () => resetState(true, false));
   btnReset.addEventListener("click", () => resetState(false, true));
-  resetState(false, false);
+  (function () {
+    let s = null; try { s = JSON.parse(safeStore.get("localStorage", SK)); } catch (e) { /* bỏ qua */ }
+    resetState(false, false);
+    if (s && s.n === DATA.length && Array.isArray(s.order) && s.order.length === DATA.length && Array.isArray(s.answers)) {
+      order = s.order; answers = s.answers; render();
+      if (s.submitted) { warned = true; submit(); } else saveQ();
+    }
+  })();
 }
 
 // Khởi chạy

@@ -5,7 +5,7 @@
     { id: "bus", name: "Bến xe buýt", x: 260, w: 168, h: 148, kind: "bus", btn: "Xem bảng thông báo" },
     { id: "cafe", name: "Quán cà phê", x: 694, w: 200, h: 168, c: "#d97706", page: "music", btn: "Vào quán cà phê" },
     { id: "lib", name: "Thư viện", x: 1160, w: 232, h: 208, c: "#7c3aed", page: "lesson", btn: "Vào Thư viện" },
-    { id: "play", name: "Game Centre", x: 1636, w: 220, h: 168, c: "#db2777", page: "act1", btn: "Vào Game Centre" },
+    { id: "play", name: "Game Center", x: 1636, w: 220, h: 168, c: "#db2777", page: "act1", btn: "Vào Game Center" },
     { id: "tech", name: "Tòa nhà công nghệ", x: 2116, w: 240, h: 320, c: "#2563eb", choices: [["act2", "Trắc nghiệm"], ["act3", "Đúng / Sai"]], btn: "Vào tòa nhà" },
     { id: "news", name: "Tòa soạn kiểm chứng", x: 2602, w: 232, h: 240, c: "#0d9488", page: "act4", btn: "Vào tòa soạn" }
   ];
@@ -62,9 +62,11 @@
   const charEl = document.createElement("div"), btn = document.createElement("button");
   const S = { x: PLACES[0].x, dir: 1, target: null, left: false, right: false, cam: 0, active: null, wasHome: null, last: 0 };
 
-  document.title = CITY_NAME + " • " + CITY_SUB;
-  document.querySelectorAll(".logo").forEach((l) => (l.innerHTML = "<span>" + CITY_NAME + '</span><span class="logo-sub"> • ' + CITY_SUB + "</span>"));
-  $("stTitle").innerHTML = "<b>" + CITY_NAME + "</b><small>" + CITY_SUB + "</small>";
+  let ALL_DONE = false;
+  function setTitle() { $("stTitle").innerHTML = "<b>" + CITY_NAME + "</b><small>" + t("city_sub") + (ALL_DONE ? " ✓" : "") + "</small>"; }
+  document.title = CITY_NAME + " • " + t("city_sub");
+  document.querySelectorAll(".logo").forEach((l) => (l.innerHTML = "<span>" + CITY_NAME + '</span><span class="logo-sub"> • ' + t("city_sub") + "</span>"));
+  setTitle();
 
   // ---------- Dựng cảnh ----------
   let html = '<div class="st-ground" style="width:' + WORLD + 'px"></div>';
@@ -72,7 +74,7 @@
   [590, 1060, 1530, 2000, 2470, 2860].forEach((x) => {
     html += '<div class="road-crossing" style="left:' + x + 'px"></div>';
   });
-  const rnd = (i) => { const t = Math.sin(i * 12.9898) * 43758.5453; return t - Math.floor(t); };
+  const rnd = (i) => { const u = Math.sin(i * 12.9898) * 43758.5453; return u - Math.floor(u); };
   for (let x = 120; x < WORLD; x += 110 + rnd(x) * 90) {                       // cây
     if (PLACES.some((p) => Math.abs(p.x - x) < p.w / 2 + 40)) continue;
     const pine = rnd(x + 2) > .5, k = 3 + Math.floor(rnd(x + 1) * 2);
@@ -96,7 +98,7 @@
     const b = !!p.kind, assetName = BLD_ASSET[p.id];
     html += '<div class="zone" data-z="' + i + '" style="left:' + (p.x - p.w / 2 - 30) + "px;width:" + (p.w + 60) + 'px"></div>';
     html += `<div class="bld ${p.kind || ""}" data-i="${i}" style="left:${p.x - p.w / 2}px;width:${p.w}px;height:${p.h}px;--bg:url(assets/buildings/${assetName}_day.png);--bgn:url(assets/buildings/${assetName}_night.png)">` +
-      '<div class="sign" style="' + box(SIGN[p.id]) + '">' + p.name + "</div>" +
+      '<div class="sign" style="' + box(SIGN[p.id]) + '">' + t("p_" + p.id) + "</div>" +
       (b ? '<div class="board" style="' + box(BOARD) + '">THÔNG BÁO</div>' : "") +
       (p.id === "cafe" ? '<i class="note-fx n1"></i><i class="note-fx n2"></i><i class="note-fx n3"></i>' : "") +
       (DONE_MAP[p.id] ? '<i class="flag-fx" data-flag="' + p.id + '"></i>' : "") + "</div>";
@@ -128,7 +130,7 @@
   for (let i = 0; i < 80; i++) stars += '<i class="star" style="left:' + (rnd(i * 3 + 1) * 100) + "%;top:" + (rnd(i * 7 + 2) * 58) + "%;width:" + (2 + Math.floor(rnd(i) * 3)) + "px;height:" + (2 + Math.floor(rnd(i) * 3)) + "px;animation-delay:" + (rnd(i * 5) * 3) + 's"></i>';
   sky.innerHTML = clouds + stars;
   charEl.className = "hero-char"; charEl.innerHTML = '<img class="px" width="64" height="96" alt="">'; const charImg = charEl.firstChild; charImg.src = IMG.stand; world.appendChild(charEl);
-  btn.className = "act-btn"; btn.hidden = true; world.appendChild(btn);
+  btn.className = "act-btn"; btn.hidden = true; $("street").appendChild(btn);
   world.style.width = WORLD + "px";
   // Dải background pixel art lặp ngang, song song với chiều cuộn của phố.
   far.innerHTML = ""; mid.innerHTML = "";
@@ -142,20 +144,19 @@
   function closePanel() { panel.hidden = true; }
   const closeBtn = '<button type="button" data-close>Đóng</button>';
   function busPanel() {
-    const now = new Date(), pad = (n) => String(n).padStart(2, "0"), days = ["Chủ nhật", "Thứ hai", "Thứ ba", "Thứ tư", "Thứ năm", "Thứ sáu", "Thứ bảy"];
+    const now = new Date(), pad = (n) => String(n).padStart(2, "0"), days = t("days");
     const wait = 10 - (now.getMinutes() % 10), next = Math.floor(now.getMinutes() / 10) % 5;
-    const tips = FALL_DATA.filter((c) => c.ok), tip = tips[Math.floor(Math.random() * tips.length)].t;
-    const routes = PLACES.slice(1).map((p, i) => "<li><b>Tuyến " + pad(i + 1) + "</b> " + esc(p.name) + "<span>" + (i === next ? "chuyến kế tiếp: " + wait + " phút nữa" : "10 phút một chuyến") + "</span></li>").join("");
-    openPanel('<div class="notice"><div class="n-head"><span>THÔNG BÁO</span><em>' + days[now.getDay()] + ", " + pad(now.getDate()) + "/" + pad(now.getMonth() + 1) + " • " + pad(now.getHours()) + ":" + pad(now.getMinutes()) + "</em></div>" +
-      '<h3 class="n-title">' + MEMBERS.length + " công dân số vừa đăng ký cư trú tại " + esc(CITY_NAME) + "</h3>" +
-      '<p class="n-lede">Ủy ban Thành phố trân trọng giới thiệu các công dân mới của Nhóm 3. Mời bà con nhớ mặt, nhớ tên:</p><ol class="n-members">' +
-      MEMBERS.map((m, i) => "<li><b>" + esc(m.name) + "</b><small>Công dân số " + pad(i + 1) + (m.dob ? " • Sinh ngày " + esc(m.dob) : "") + (m.hobby ? " • Sở thích: " + esc(m.hobby) : "") + "</small></li>").join("") + "</ol>" +
-      '<div class="n-cols"><div><h4>Lịch xe buýt</h4><ul class="n-routes">' + routes + '</ul></div><div><h4>Nhắn nhủ hôm nay</h4><p class="n-tip">“' + esc(tip) + '”</p></div></div>' +
-      '<div class="n-foot">Ban Quản lý ' + esc(CITY_NAME) + " • Thông báo có giá trị đến khi có thông báo mới</div></div>" + '<div class="st-row">' + closeBtn + "</div>");
+    const tips = FALL_DATA.filter((c) => c.ok), tip = ft(tips[Math.floor(Math.random() * tips.length)])[0];
+    const routes = PLACES.slice(1).map((p, i) => "<li><b>" + t("n_route") + " " + pad(i + 1) + "</b> " + esc(t("p_" + p.id)) + "<span>" + (i === next ? t("n_next", { m: wait }) : t("n_every")) + "</span></li>").join("");
+    openPanel('<div class="notice"><div class="n-head"><span>' + t("n_head") + "</span><em>" + days[now.getDay()] + ", " + pad(now.getDate()) + "/" + pad(now.getMonth() + 1) + " • " + pad(now.getHours()) + ":" + pad(now.getMinutes()) + "</em></div>" +
+      '<h3 class="n-title">' + esc(t("n_title", { n: MEMBERS.length, c: CITY_NAME })) + '</h3><p class="n-lede">' + t("n_lede") + '</p><ol class="n-members">' +
+      MEMBERS.map((m, i) => "<li><b>" + esc(m.name) + "</b><small>" + t("n_citizen") + " " + pad(i + 1) + (m.dob ? " • " + t("n_born") + " " + esc(m.dob) : "") + (m.hobby ? " • " + t("n_hobby") + ": " + esc(m.hobby) : "") + "</small></li>").join("") + "</ol>" +
+      '<div class="n-cols"><div><h4>' + t("n_bus") + '</h4><ul class="n-routes">' + routes + "</ul></div><div><h4>" + t("n_tip") + '</h4><p class="n-tip">“' + esc(tip) + '”</p></div></div>' +
+      '<div class="n-foot">' + esc(t("n_foot", { c: CITY_NAME })) + '</div></div><div class="st-row"><button type="button" data-close>' + t("close") + "</button></div>");
   }
   function choicePanel(p) {
-    openPanel("<h3>" + p.name.replace("<br>", " • ") + '</h3><div class="sub">Chọn một cửa để vào</div><div class="st-row" style="justify-content:flex-start">' +
-      p.choices.map(([pg, l]) => '<button type="button" class="main" data-page="' + pg + '">' + l + "</button>").join("") + closeBtn + "</div>");
+    openPanel("<h3>" + esc(t("p_" + p.id)) + '</h3><div class="sub">' + t("choose") + '</div><div class="st-row" style="justify-content:flex-start">' +
+      p.choices.map(([pg]) => '<button type="button" class="main" data-page="' + pg + '">' + t("c_" + pg) + "</button>").join("") + '<button type="button" data-close>' + t("close") + "</button></div>");
   }
   function act(p) {
     if (!p) return;
@@ -168,11 +169,23 @@
 
   // ---------- "Địa điểm đi" ----------
   const places = $("stPlaces");
-  places.innerHTML = '<button type="button" data-bus>Bảng thông báo</button><button type="button" data-page="music">Quán cà phê</button><button type="button" data-page="lesson">Thư viện</button><button type="button" data-page="act1">Game Centre</button><button type="button" data-page="act2">Tòa công nghệ: Trắc nghiệm</button><button type="button" data-page="act3">Tòa công nghệ: Đúng / Sai</button><button type="button" data-page="act4">Tòa soạn kiểm chứng</button>';
+  const buildMenu = () => { places.innerHTML = PLACES.map((p) => '<button type="button" data-walk="' + p.id + '">' + t(p.id === "bus" ? "m_bus" : "p_" + p.id) + "</button>").join(""); };
+  buildMenu();
   $("stPlacesBtn").addEventListener("click", (e) => { e.stopPropagation(); places.hidden = !places.hidden; });
-  places.addEventListener("click", (e) => { places.hidden = true; if (e.target.closest("[data-bus]")) busPanel(); });
+  places.addEventListener("click", (e) => {
+    places.hidden = true;
+    const w = e.target.closest("[data-walk]");
+    if (w) { S.target = PLACES.find((p) => p.id === w.dataset.walk).x; $("stHint").classList.add("off"); }   // nhân vật tự đi tới địa điểm
+  });
   document.addEventListener("click", (e) => { if (!e.target.closest(".st-drop")) places.hidden = true; });
-  $("stTheme").addEventListener("click", () => themeToggle.click());
+  window.addEventListener("blur", () => { S.left = S.right = false; });
+  document.addEventListener("visibilitychange", () => { S.left = S.right = false; });
+  onLang(() => {
+    document.title = CITY_NAME + " • " + t("city_sub");
+    document.querySelectorAll(".logo").forEach((l) => (l.innerHTML = "<span>" + CITY_NAME + '</span><span class="logo-sub"> • ' + t("city_sub") + "</span>"));
+    setTitle(); buildMenu(); closePanel(); S.active = -1;
+    world.querySelectorAll(".bld").forEach((b) => (b.querySelector(".sign").textContent = t("p_" + PLACES[+b.dataset.i].id)));
+  });
 
   // ---------- Điều khiển ----------
   btn.addEventListener("click", (e) => { e.stopPropagation(); act(S.active); });
@@ -203,12 +216,12 @@
   });
 
   // ---------- Vòng lặp ----------
-  function frame(t) {
+  function frame(ts) {
     requestAnimationFrame(frame);
     const on = homeOn();
-    if (on !== S.wasHome) { document.body.classList.toggle("on-home", on); S.wasHome = on; S.last = t; }
-    if (!on) return;
-    const dt = Math.min(0.05, (t - S.last) / 1000 || 0); S.last = t;
+    if (on !== S.wasHome) { document.body.classList.toggle("on-home", on); S.wasHome = on; S.last = ts; }
+    if (!on) { S.left = S.right = false; return; }
+    const dt = Math.min(0.05, (ts - S.last) / 1000 || 0); S.last = ts;
     let v = (S.right ? 1 : 0) - (S.left ? 1 : 0);
     if (v) S.target = null;
     else if (S.target !== null && panel.hidden) {
@@ -218,7 +231,7 @@
     if (v) { S.x = Math.max(40, Math.min(WORLD - 40, S.x + v * SPEED * dt)); S.dir = v; }
     world.classList.toggle("music-on", typeof ytmAudio !== "undefined" && !ytmAudio.paused);
     charEl.classList.toggle("walk", !!v);
-    charImg.src = v ? [IMG.w1, IMG.w2, IMG.w3, IMG.w4, IMG.w5, IMG.w6][Math.floor(t / 115) % 6] : (t % 3000 < 150 ? IMG.blink : IMG.stand);
+    charImg.src = v ? [IMG.w1, IMG.w2, IMG.w3, IMG.w4, IMG.w5, IMG.w6][Math.floor(ts / 115) % 6] : (ts % 3000 < 150 ? IMG.blink : IMG.stand);
     charImg.style.transform = S.dir < 0 ? "scaleX(-1)" : "";
     charEl.style.left = S.x + "px";
     const vw = home.clientWidth || innerWidth, maxCam = Math.max(0, WORLD - vw);
@@ -233,13 +246,13 @@
       world.querySelectorAll(".zone").forEach((z) => z.classList.toggle("on", !!a && PLACES[+z.dataset.z] === a));
       world.querySelectorAll(".bld").forEach((b) => b.classList.toggle("on", !!a && PLACES[+b.dataset.i] === a));
       btn.hidden = !a;
-      if (a) { btn.innerHTML = a.btn + "<small>↑ hoặc Enter</small>"; btn.style.left = a.x + "px"; btn.style.bottom = "calc(var(--gh) + " + (a.h + 28) + "px)"; }
+      if (a) { btn.innerHTML = t("b_" + a.id) + "<small>" + t("key") + "</small>"; }
     }
   }
   function showFlags() {
     world.querySelectorAll(".flag-fx").forEach((f) => f.classList.toggle("on", DONE_MAP[f.dataset.flag].every((x) => DONE.has(x))));
     const all = ["act1", "act2", "act3", "act4"].every((x) => DONE.has(x));
-    $("stTitle").innerHTML = "<b>" + CITY_NAME + "</b><small>" + CITY_SUB + (all ? " (hoàn thành)" : "") + "</small>";
+    ALL_DONE = all; setTitle();
   }
   window.markDone = (id) => {
     DONE.add(id);

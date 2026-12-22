@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Digineos City — Góc Học Tập Tin Học 12 (Chủ Đề 3 &amp; Bài 6)</title>
   <link rel="stylesheet" href="assets/fonts/fonts.css">
   <link rel="stylesheet" href="style.css">
@@ -14,8 +14,9 @@
     <div class="container navbar">
       <button type="button" class="logo" data-page="home">Digineos City</button>
       <div class="nav-right">
-        <button type="button" class="back-city" data-page="home"><span class="bc-long">← Quay lại thành phố</span><span class="bc-short">← Thành phố</span></button>
-        <button type="button" class="theme-toggle" id="themeToggle" aria-label="Đổi giao diện sáng tối">Tối</button>
+        <button type="button" class="back-city" data-page="home"><span class="bc-long" data-i18n="back_long">← Quay lại thành phố</span><span class="bc-short" data-i18n="back_short">← Thành phố</span></button>
+        <button type="button" class="theme-toggle" id="themeToggle" hidden aria-hidden="true">Tối</button>
+        <button type="button" class="set-btn hdr-set" aria-label="Cài đặt"><span class="set-gear"></span><span class="set-lbl" data-i18n="settings">Cài đặt</span></button>
         <button type="button" class="menu-toggle" hidden id="menuToggle" aria-label="Mở menu điều hướng" aria-expanded="false">☰</button>
       </div>
     </div>
@@ -36,13 +37,13 @@
           <div class="st-title" id="stTitle"></div>
           <div class="st-hud-right">
             <div class="st-drop">
-              <button type="button" class="st-btn" id="stPlacesBtn">Địa điểm đi ▾</button>
+              <button type="button" class="st-btn" id="stPlacesBtn" data-i18n="places">Địa điểm đi ▾</button>
               <div class="st-places" id="stPlaces" hidden></div>
             </div>
-            <button type="button" class="st-btn" id="stTheme" aria-label="Đổi giao diện sáng tối">Tối</button>
+            <button type="button" class="st-btn set-btn" aria-label="Cài đặt"><span class="set-gear"></span></button>
           </div>
         </div>
-        <div class="st-hint" id="stHint">← → hoặc bấm vào phố để đi • đến một nơi, nút sẽ sáng lên</div>
+        <div class="st-hint" id="stHint" data-i18n="hint">← → hoặc bấm vào phố để đi • đến một nơi, nút sẽ sáng lên</div>
         <div class="st-edge st-edge-l" id="stEdgeL">‹</div>
         <div class="st-edge st-edge-r" id="stEdgeR">›</div>
         <div class="st-pads"><button type="button" id="padL">◀</button><button type="button" id="padR">▶</button></div>
@@ -88,9 +89,9 @@
 
               <div class="ytm-controls">
                 <button type="button" class="ytm-icon-btn" id="ytmShuffle" title="Phát ngẫu nhiên" aria-label="Phát ngẫu nhiên"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg></button>
-                <button type="button" class="ytm-icon-btn" id="ytmPrev" title="Bài trước" aria-label="Bài trước">⏮</button>
-                <button type="button" class="ytm-play-btn" id="ytmPlay" title="Phát / Tạm dừng" aria-label="Phát hoặc tạm dừng">▶</button>
-                <button type="button" class="ytm-icon-btn" id="ytmNext" title="Bài tiếp theo" aria-label="Bài tiếp theo">⏭</button>
+                <button type="button" class="ytm-icon-btn" id="ytmPrev" title="Bài trước" aria-label="Bài trước">⏮<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2v14H6zM19 5v14L9 12z" fill="currentColor" stroke="none"/></svg></button>
+                <button type="button" class="ytm-play-btn" id="ytmPlay" title="Phát / Tạm dừng" aria-label="Phát hoặc tạm dừng">▶<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/></svg></button>
+                <button type="button" class="ytm-icon-btn" id="ytmNext" title="Bài tiếp theo" aria-label="Bài tiếp theo">⏭<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5h2v14h-2zM5 5v14l10-7z" fill="currentColor" stroke="none"/></svg></button>
                 <button type="button" class="ytm-icon-btn" id="ytmRepeat" title="Lặp lại danh sách" aria-label="Lặp lại"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg></button>
               </div>
 
@@ -165,7 +166,7 @@
     <section class="page" id="page-act1">
       <div class="page-body">
         <div class="container">
-          <h2 class="place-title">Game Centre</h2>
+          <h2 class="place-title">Game Center</h2>
           <div class="back-bar">
             <button type="button" class="back-btn" data-page="lesson">Xem lại Lý thuyết</button>
           </div>
@@ -292,9 +293,9 @@
       </div>
       <div class="mini-controls">
         <button type="button" id="miniMin" aria-label="Thu nhỏ">−</button>
-        <button type="button" id="miniPrev" aria-label="Bài trước">⏮</button>
-        <button type="button" class="mini-play" id="miniPlay" aria-label="Phát hoặc tạm dừng">▶</button>
-        <button type="button" id="miniNext" aria-label="Bài tiếp theo">⏭</button>
+        <button type="button" id="miniPrev" aria-label="Bài trước">⏮<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2v14H6zM19 5v14L9 12z" fill="currentColor" stroke="none"/></svg></button>
+        <button type="button" class="mini-play" id="miniPlay" aria-label="Phát hoặc tạm dừng">▶<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/></svg></button>
+        <button type="button" id="miniNext" aria-label="Bài tiếp theo">⏭<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5h2v14h-2zM5 5v14l10-7z" fill="currentColor" stroke="none"/></svg></button>
         <button type="button" id="miniStop" aria-label="Tắt nhạc">✕</button>
       </div>
     </div>
@@ -307,10 +308,16 @@
     </div>
   </footer>
 
+  <div class="set-pop" id="setPop" hidden>
+    <div class="set-row"><span data-i18n="theme">Giao diện:</span><button type="button" class="set-theme" id="setTheme"><span id="setThemeIco"></span><span id="setThemeLbl">Sáng</span></button></div>
+    <div class="set-row"><span data-i18n="lang">Ngôn ngữ:</span><div class="seg"><button type="button" data-lang="vi">Tiếng Việt</button><button type="button" data-lang="en">English</button></div></div>
+  </div>
   <script src="data.js"></script>
+  <script src="i18n.js"></script>
   <script src="app.js"></script>
   <script src="street.js"></script>
   <script src="game1.js"></script>
+  <script src="settings.js"></script>
   <script>
     // Kiểm tra nhanh: báo ngay nếu thiếu file nào (chỉ hiện khi có lỗi)
     window.addEventListener("load", function () {
@@ -318,6 +325,7 @@
       if (!getComputedStyle(document.documentElement).getPropertyValue("--primary").trim()) miss.push("style.css");
       if (typeof TRACKS === "undefined") miss.push("data.js");
       if (typeof showPage === "undefined") miss.push("app.js");
+      if (typeof t === "undefined") miss.push("i18n.js");
       if (!document.querySelector(".bld")) miss.push("street.js");
       if (typeof FALL_DATA === "undefined") miss.push("data.js (bản mới)");
       if (!miss.length) return;
