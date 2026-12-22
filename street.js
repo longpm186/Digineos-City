@@ -27,6 +27,7 @@
     lampNight: "assets/environment/street_lamp_night.png",
     bench: "assets/environment/stone_bench.png",
     flowers: "assets/environment/flower_bush.png",
+    bin: "assets/environment/waste_bin.png",
     bus: "assets/environment/city_bus.png",
     busNight: "assets/environment/city_bus_night.png",
     car: (c) => ({
@@ -51,7 +52,7 @@
   const BLD_ASSET = { bus: "bus", cafe: "cafe", lib: "library", play: "play", tech: "tech", news: "news" };
   const box = ([c, r, w, h]) => "left:" + c * PX + "px;top:" + r * PX + "px;width:" + w * PX + "px;height:" + h * PX + "px";
   // Tải trước ảnh để đổi khung đi bộ và đổi ngày/đêm không bị chớp
-  [IMG.stand, IMG.blink, IMG.w1, IMG.w2, IMG.w3, IMG.w4, IMG.w5, IMG.w6, IMG.lampNight, IMG.busNight]
+  [IMG.stand, IMG.blink, IMG.w1, IMG.w2, IMG.w3, IMG.w4, IMG.w5, IMG.w6, IMG.lampNight, IMG.busNight, IMG.bin, IMG.cloud]
     .concat(Object.keys(BLD_ASSET).reduce((l, k) => l.concat(["day", "night"].map((n) => "assets/buildings/" + BLD_ASSET[k] + "_" + n + ".png")), []))
     .concat(["assets/backgrounds/city_far_day.png", "assets/backgrounds/city_far_night.png", "assets/backgrounds/city_mid_day.png", "assets/backgrounds/city_mid_night.png"])
     .concat(["#22d3ee", "#ef4444", "#fbbf24", "#e2e8f0"].flatMap((c) => [IMG.car(c), IMG.carNight(c)]))
@@ -61,12 +62,16 @@
   const charEl = document.createElement("div"), btn = document.createElement("button");
   const S = { x: PLACES[0].x, dir: 1, target: null, left: false, right: false, cam: 0, active: null, wasHome: null, last: 0 };
 
-  document.title = CITY_NAME + " • Tin học 12, Bài 6";
-  document.querySelectorAll(".logo").forEach((l) => (l.innerHTML = "<span>" + CITY_NAME + '</span><span class="logo-sub"> - ' + CITY_SUB + "</span>"));
+  document.title = CITY_NAME + " • " + CITY_SUB;
+  document.querySelectorAll(".logo").forEach((l) => (l.innerHTML = "<span>" + CITY_NAME + '</span><span class="logo-sub"> • ' + CITY_SUB + "</span>"));
   $("stTitle").innerHTML = "<b>" + CITY_NAME + "</b><small>" + CITY_SUB + "</small>";
 
   // ---------- Dựng cảnh ----------
   let html = '<div class="st-ground" style="width:' + WORLD + 'px"></div>';
+  // Vạch qua đường đặt ở mép dưới phần mặt đường, tách khỏi vạch phân làn ngang.
+  [590, 1060, 1530, 2000, 2470, 2860].forEach((x) => {
+    html += '<div class="road-crossing" style="left:' + x + 'px"></div>';
+  });
   const rnd = (i) => { const t = Math.sin(i * 12.9898) * 43758.5453; return t - Math.floor(t); };
   for (let x = 120; x < WORLD; x += 110 + rnd(x) * 90) {                       // cây
     if (PLACES.some((p) => Math.abs(p.x - x) < p.w / 2 + 40)) continue;
@@ -77,8 +82,12 @@
   [421, 871, 1353, 1823, 2313].forEach((x) => {
     html += '<img class="deco px" src="' + IMG.bench + '" style="left:' + x + 'px;width:96px;height:48px" alt="">';
   });
-  [349, 799, 1281, 1751, 2241].forEach((x) => {
+  [799, 1751].forEach((x) => {
     html += '<img class="deco px" src="' + IMG.flowers + '" style="left:' + x + 'px;width:64px;height:40px" alt="">';
+  });
+  // Thùng rác trên vỉa hè, đặt xen kẽ ghế và bồn hoa.
+  [349, 1281, 2241, 2820].forEach((x) => {
+    html += '<img class="deco px deco-bin" src="' + IMG.bin + '" style="left:' + x + 'px;width:48px;height:60px" alt="Thùng rác">';
   });
   ["#22d3ee", "#ef4444", "#fbbf24", "#e2e8f0"].forEach((c, i) =>
     (html += '<div class="car" style="left:0;width:96px;--len:' + (WORLD + 400) + 'px;animation-duration:' + [7.5, 6.2, 8.4, 5.7][i] + 's;animation-delay:' + -i * 3.1 + 's;bottom:calc(var(--gh) * ' + (0.03 + (i % 2) * 0.07) + ')"><img class="px night-swap" src="' + IMG.car(c) + '" data-day-src="' + IMG.car(c) + '" data-night-src="' + IMG.carNight(c) + '" alt=""><i class="beam"></i></div>'));
@@ -104,9 +113,20 @@
   const themeLbl = () => { const b = document.getElementById("stTheme"); if (b) b.textContent = document.body.classList.contains("dark") ? "Sáng" : "Tối"; };
   themeLbl(); new MutationObserver(themeLbl).observe(document.body, { attributes: true, attributeFilter: ["class"] });
   new MutationObserver(syncNightSprites).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  // Mây pixel art nằm ở phần trời phía trên, chuyển động chậm; ban đêm chỉ giữ ánh mây rất nhẹ.
+  const sky = document.querySelector(".st-sky");
+  let clouds = "";
+  [
+    { x: 8,  y: 23, w: 132, d: -8 },
+    { x: 34, y: 17, w: 104, d: -3 },
+    { x: 57, y: 28, w: 150, d: -12 },
+    { x: 82, y: 20, w: 116, d: -5 }
+  ].forEach((c) => {
+    clouds += '<img class="st-cloud" src="' + IMG.cloud + '" alt="" style="left:' + c.x + '%;top:' + c.y + 'vh;width:' + c.w + 'px;animation-delay:' + c.d + 's">';
+  });
   let stars = "";
   for (let i = 0; i < 80; i++) stars += '<i class="star" style="left:' + (rnd(i * 3 + 1) * 100) + "%;top:" + (rnd(i * 7 + 2) * 58) + "%;width:" + (2 + Math.floor(rnd(i) * 3)) + "px;height:" + (2 + Math.floor(rnd(i) * 3)) + "px;animation-delay:" + (rnd(i * 5) * 3) + 's"></i>';
-  document.querySelector(".st-sky").innerHTML = stars;
+  sky.innerHTML = clouds + stars;
   charEl.className = "hero-char"; charEl.innerHTML = '<img class="px" width="64" height="96" alt="">'; const charImg = charEl.firstChild; charImg.src = IMG.stand; world.appendChild(charEl);
   btn.className = "act-btn"; btn.hidden = true; world.appendChild(btn);
   world.style.width = WORLD + "px";

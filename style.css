@@ -1518,7 +1518,7 @@ body { overflow-x: clip; }
 .nav-right { flex-shrink: 0; gap: 8px; }
 .back-city, .theme-toggle { white-space: nowrap; }
 .st-title b, .st-title small { font-weight: 800; }
-.st-title small::before { content: " - "; }
+.st-title small::before { content: " • "; }
 .fall-arena { height: clamp(420px, 68vh, 560px); }
 .fall-player { width: auto; }
 .notice { position: relative; background: #fffbeb; color: #292524; border: 2px solid #292524; border-radius: 4px; padding: 16px 16px 12px; box-shadow: 4px 4px 0 #292524; }
@@ -1557,3 +1557,81 @@ body { overflow-x: clip; }
   .fall-card { padding: 4px 6px; line-height: 1.2; }
   .fall-hud { font-size: .8rem; }
 }
+
+
+/* ===== Digineos City: hoàn thiện cảnh quan, không chia lớp bầu trời ===== */
+.city-bg-layer { pointer-events: none; background-color: transparent; }
+.st-sky { transition: background .65s ease; }
+.st-cloud {
+  position: absolute; z-index: 1; height: auto; display: block;
+  image-rendering: pixelated; opacity: .82; pointer-events: none;
+  animation: drift 28s ease-in-out infinite alternate;
+  filter: drop-shadow(0 2px 0 rgba(255,255,255,.12));
+}
+body.dark .st-cloud { opacity: .10; filter: none; }
+.st-sun { transition: background .65s ease, box-shadow .65s ease; }
+
+/* Vỉa hè chia tấm lát; đường xe chỉ có một vạch phân làn ngang. */
+.st-ground {
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.42);
+}
+.st-ground::before {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; top: 5px;
+  height: calc(55% - 5px);
+  background:
+    repeating-linear-gradient(90deg, transparent 0 71px, rgba(15,23,42,.10) 71px 73px),
+    repeating-linear-gradient(0deg, transparent 0 34px, rgba(255,255,255,.16) 34px 35px);
+  pointer-events: none;
+}
+body.dark .st-ground::before {
+  background:
+    repeating-linear-gradient(90deg, transparent 0 71px, rgba(2,6,23,.24) 71px 73px),
+    repeating-linear-gradient(0deg, transparent 0 34px, rgba(148,163,184,.10) 34px 35px);
+}
+
+/* Vạch sang đường nằm thấp hơn vạch phân làn để không chồng lên nhau. */
+.road-crossing {
+  position: absolute;
+  bottom: 7px;
+  width: 118px;
+  height: 24px;
+  z-index: 1;
+  opacity: .92;
+  pointer-events: none;
+  background: repeating-linear-gradient(90deg,
+    rgba(241,245,249,.96) 0 8px,
+    transparent 8px 15px);
+  filter: drop-shadow(0 1px 0 rgba(15,23,42,.30));
+}
+body.dark .road-crossing {
+  opacity: .70;
+  filter: drop-shadow(0 1px 0 rgba(2,6,23,.65));
+}
+.deco-bin { image-rendering: pixelated; }
+
+/* Ánh sáng đêm nhẹ trên mặt đứng công trình, không phủ lên cửa sổ ban ngày. */
+.st-world .bld:not(.bus) { transition: filter .25s ease; }
+body.dark .st-world .bld:not(.bus) {
+  filter: drop-shadow(5px 3px 0 rgba(2,6,23,.34)) drop-shadow(0 0 5px rgba(250,204,21,.08));
+}
+body.dark .st-world .bld.on {
+  filter: brightness(1.10) drop-shadow(0 0 13px rgba(250,204,21,.30));
+}
+
+/* Bóng chân nhỏ để nhân vật đứng tách khỏi nền vỉa hè. */
+.hero-char { isolation: isolate; }
+.hero-char::before {
+  content: "";
+  position: absolute;
+  left: 10px; bottom: 1px;
+  width: 44px; height: 7px;
+  border-radius: 50%;
+  background: rgba(15,23,42,.24);
+  z-index: -1;
+  pointer-events: none;
+}
+body.dark .hero-char::before { background: rgba(2,6,23,.48); }
+
+.st-world img, .city-bg-layer { image-rendering: pixelated; }
