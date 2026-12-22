@@ -5,7 +5,7 @@
     { id: "bus", name: "Bến xe buýt", x: 260, w: 168, h: 148, kind: "bus", btn: "Xem bảng thông báo" },
     { id: "cafe", name: "Quán cà phê", x: 694, w: 200, h: 168, c: "#d97706", page: "music", btn: "Vào quán cà phê" },
     { id: "lib", name: "Thư viện", x: 1160, w: 232, h: 208, c: "#7c3aed", page: "lesson", btn: "Vào Thư viện" },
-    { id: "play", name: "Game Centre", x: 1636, w: 220, h: 168, c: "#db2777", page: "act1", btn: "Vào khu vui chơi" },
+    { id: "play", name: "Game Centre", x: 1636, w: 220, h: 168, c: "#db2777", page: "act1", btn: "Vào Game Centre" },
     { id: "tech", name: "Tòa nhà công nghệ", x: 2116, w: 240, h: 320, c: "#2563eb", choices: [["act2", "Trắc nghiệm"], ["act3", "Đúng / Sai"]], btn: "Vào tòa nhà" },
     { id: "news", name: "Tòa soạn kiểm chứng", x: 2602, w: 232, h: 240, c: "#0d9488", page: "act4", btn: "Vào tòa soạn" }
   ];
@@ -62,8 +62,8 @@
   const S = { x: PLACES[0].x, dir: 1, target: null, left: false, right: false, cam: 0, active: null, wasHome: null, last: 0 };
 
   document.title = CITY_NAME + " • Tin học 12, Bài 6";
-  document.querySelectorAll(".logo").forEach((l) => (l.textContent = CITY_NAME + " - " + CITY_SUB));
-  $("stTitle").textContent = CITY_NAME + " - " + CITY_SUB;
+  document.querySelectorAll(".logo").forEach((l) => (l.innerHTML = "<span>" + CITY_NAME + '</span><span class="logo-sub"> - ' + CITY_SUB + "</span>"));
+  $("stTitle").innerHTML = "<b>" + CITY_NAME + "</b><small>" + CITY_SUB + "</small>";
 
   // ---------- Dựng cảnh ----------
   let html = '<div class="st-ground" style="width:' + WORLD + 'px"></div>';
@@ -122,9 +122,16 @@
   function closePanel() { panel.hidden = true; }
   const closeBtn = '<button type="button" data-close>Đóng</button>';
   function busPanel() {
-    openPanel("<h3>Bảng thông báo</h3>" + '<div class="st-members">' +
-      MEMBERS.map((m) => '<div class="st-m"><b>' + esc(m.name) + "</b>" + (m.dob ? "<span>Ngày sinh: " + esc(m.dob) + "</span>" : "") + (m.hobby ? "<span>Sở thích: " + esc(m.hobby) + "</span>" : "") + "</div>").join("") + "</div>" +
-      '<div class="st-row">' + closeBtn + "</div>");
+    const now = new Date(), pad = (n) => String(n).padStart(2, "0"), days = ["Chủ nhật", "Thứ hai", "Thứ ba", "Thứ tư", "Thứ năm", "Thứ sáu", "Thứ bảy"];
+    const wait = 10 - (now.getMinutes() % 10), next = Math.floor(now.getMinutes() / 10) % 5;
+    const tips = FALL_DATA.filter((c) => c.ok), tip = tips[Math.floor(Math.random() * tips.length)].t;
+    const routes = PLACES.slice(1).map((p, i) => "<li><b>Tuyến " + pad(i + 1) + "</b> " + esc(p.name) + "<span>" + (i === next ? "chuyến kế tiếp: " + wait + " phút nữa" : "10 phút một chuyến") + "</span></li>").join("");
+    openPanel('<div class="notice"><div class="n-head"><span>THÔNG BÁO</span><em>' + days[now.getDay()] + ", " + pad(now.getDate()) + "/" + pad(now.getMonth() + 1) + " • " + pad(now.getHours()) + ":" + pad(now.getMinutes()) + "</em></div>" +
+      '<h3 class="n-title">' + MEMBERS.length + " công dân số vừa đăng ký cư trú tại " + esc(CITY_NAME) + "</h3>" +
+      '<p class="n-lede">Ủy ban Thành phố trân trọng giới thiệu các công dân mới của Nhóm 3. Mời bà con nhớ mặt, nhớ tên:</p><ol class="n-members">' +
+      MEMBERS.map((m, i) => "<li><b>" + esc(m.name) + "</b><small>Công dân số " + pad(i + 1) + (m.dob ? " • Sinh ngày " + esc(m.dob) : "") + (m.hobby ? " • Sở thích: " + esc(m.hobby) : "") + "</small></li>").join("") + "</ol>" +
+      '<div class="n-cols"><div><h4>Lịch xe buýt</h4><ul class="n-routes">' + routes + '</ul></div><div><h4>Nhắn nhủ hôm nay</h4><p class="n-tip">“' + esc(tip) + '”</p></div></div>' +
+      '<div class="n-foot">Ban Quản lý ' + esc(CITY_NAME) + " • Thông báo có giá trị đến khi có thông báo mới</div></div>" + '<div class="st-row">' + closeBtn + "</div>");
   }
   function choicePanel(p) {
     openPanel("<h3>" + p.name.replace("<br>", " • ") + '</h3><div class="sub">Chọn một cửa để vào</div><div class="st-row" style="justify-content:flex-start">' +
@@ -212,7 +219,7 @@
   function showFlags() {
     world.querySelectorAll(".flag-fx").forEach((f) => f.classList.toggle("on", DONE_MAP[f.dataset.flag].every((x) => DONE.has(x))));
     const all = ["act1", "act2", "act3", "act4"].every((x) => DONE.has(x));
-    $("stTitle").textContent = CITY_NAME + " - " + CITY_SUB + (all ? " (đã hoàn thành)" : "");
+    $("stTitle").innerHTML = "<b>" + CITY_NAME + "</b><small>" + CITY_SUB + (all ? " (hoàn thành)" : "") + "</small>";
   }
   window.markDone = (id) => {
     DONE.add(id);

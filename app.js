@@ -98,6 +98,9 @@ const ytmDuration = document.getElementById("ytmDuration");
 const ytmPlay = document.getElementById("ytmPlay");
 const ytmPrev = document.getElementById("ytmPrev");
 const ytmNext = document.getElementById("ytmNext");
+const ICO = (p) => '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">' + p + "</svg>";
+const ICON_VOL = ICO('<path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/>');
+const ICON_MUTED = ICO('<path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="m22 9-6 6M16 9l6 6"/>');
 const ytmShuffle = document.getElementById("ytmShuffle");
 const ytmRepeat = document.getElementById("ytmRepeat");
 const ytmMute = document.getElementById("ytmMute");
@@ -265,12 +268,12 @@ ytmSeek.addEventListener("input", () => {
 ytmVol.addEventListener("input", () => {
   ytmAudio.volume = Number(ytmVol.value);
   ytmAudio.muted = ytmAudio.volume === 0;
-  ytmMute.textContent = ytmAudio.muted ? "" : "";
+  ytmMute.innerHTML = ytmAudio.muted ? ICON_MUTED : ICON_VOL;
 });
 
 ytmMute.addEventListener("click", () => {
   ytmAudio.muted = !ytmAudio.muted;
-  ytmMute.textContent = ytmAudio.muted ? "" : "";
+  ytmMute.innerHTML = ytmAudio.muted ? ICON_MUTED : ICON_VOL;
 });
 
 ytmAudio.addEventListener("loadedmetadata", () => {

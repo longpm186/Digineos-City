@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Digineos City — Góc Học Tập Tin Học 12 (Chủ Đề 3 &amp; Bài 6)</title>
+  <link rel="stylesheet" href="assets/fonts/fonts.css">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -13,7 +14,7 @@
     <div class="container navbar">
       <button type="button" class="logo" data-page="home">Digineos City</button>
       <div class="nav-right">
-        <button type="button" class="back-city" data-page="home">← Quay lại thành phố</button>
+        <button type="button" class="back-city" data-page="home"><span class="bc-long">← Quay lại thành phố</span><span class="bc-short">← Thành phố</span></button>
         <button type="button" class="theme-toggle" id="themeToggle" aria-label="Đổi giao diện sáng tối">Tối</button>
         <button type="button" class="menu-toggle" hidden id="menuToggle" aria-label="Mở menu điều hướng" aria-expanded="false">☰</button>
       </div>
@@ -86,16 +87,16 @@
               </div>
 
               <div class="ytm-controls">
-                <button type="button" class="ytm-icon-btn" id="ytmShuffle" title="Phát ngẫu nhiên" aria-label="Phát ngẫu nhiên"></button>
+                <button type="button" class="ytm-icon-btn" id="ytmShuffle" title="Phát ngẫu nhiên" aria-label="Phát ngẫu nhiên"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg></button>
                 <button type="button" class="ytm-icon-btn" id="ytmPrev" title="Bài trước" aria-label="Bài trước">⏮</button>
                 <button type="button" class="ytm-play-btn" id="ytmPlay" title="Phát / Tạm dừng" aria-label="Phát hoặc tạm dừng">▶</button>
                 <button type="button" class="ytm-icon-btn" id="ytmNext" title="Bài tiếp theo" aria-label="Bài tiếp theo">⏭</button>
-                <button type="button" class="ytm-icon-btn" id="ytmRepeat" title="Lặp lại danh sách" aria-label="Lặp lại"></button>
+                <button type="button" class="ytm-icon-btn" id="ytmRepeat" title="Lặp lại danh sách" aria-label="Lặp lại"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg></button>
               </div>
 
               <div class="ytm-bottom-row">
                 <div class="ytm-volume">
-                  <button type="button" class="ytm-mute-btn" id="ytmMute" aria-label="Tắt/mở tiếng"></button>
+                  <button type="button" class="ytm-mute-btn" id="ytmMute" aria-label="Tắt/mở tiếng"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg></button>
                   <input type="range" id="ytmVol" class="ytm-vol-slider" min="0" max="1" step="0.05" value="0.9" aria-label="Âm lượng">
                 </div>
                 <a class="ytm-suno-link" id="ytmSunoLink" href="#" target="_blank" rel="noopener noreferrer">Mở trên Suno ↗</a>
