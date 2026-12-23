@@ -91,15 +91,12 @@
   [349, 1281, 2241, 2820].forEach((x) => {
     html += '<img class="deco px deco-bin" src="' + IMG.bin + '" style="left:' + x + 'px;width:48px;height:60px" alt="Thùng rác">';
   });
-  ["#22d3ee", "#ef4444", "#fbbf24", "#e2e8f0"].forEach((c, i) =>
-    (html += '<div class="car" style="left:0;width:96px;--len:' + (WORLD + 400) + 'px;animation-duration:' + [7.5, 6.2, 8.4, 5.7][i] + 's;animation-delay:' + -i * 3.1 + 's;bottom:calc(var(--gh) * ' + (0.03 + (i % 2) * 0.07) + ')"><img class="px night-swap" src="' + IMG.car(c) + '" data-day-src="' + IMG.car(c) + '" data-night-src="' + IMG.carNight(c) + '" alt=""><i class="beam"></i></div>'));
-  html += '<div class="car" style="left:0;width:160px;--len:' + (WORLD + 500) + 'px;animation-duration:9.8s;animation-delay:-4s;bottom:calc(var(--gh) * .03)"><img class="px night-swap" src="' + IMG.bus + '" data-day-src="' + IMG.bus + '" data-night-src="' + IMG.busNight + '" alt=""><i class="beam"></i></div>';
   PLACES.forEach((p, i) => {
     const b = !!p.kind, assetName = BLD_ASSET[p.id];
     html += '<div class="zone" data-z="' + i + '" style="left:' + (p.x - p.w / 2 - 30) + "px;width:" + (p.w + 60) + 'px"></div>';
     html += `<div class="bld ${p.kind || ""}" data-i="${i}" style="left:${p.x - p.w / 2}px;width:${p.w}px;height:${p.h}px;--bg:url(assets/buildings/${assetName}_day.png);--bgn:url(assets/buildings/${assetName}_night.png)">` +
       '<div class="sign" style="' + box(SIGN[p.id]) + '">' + t("p_" + p.id) + "</div>" +
-      (b ? '<div class="board" style="' + box(BOARD) + '">THÔNG BÁO</div>' : "") +
+      (b ? '<div class="board" style="' + box(BOARD) + '">' + t("n_head") + "</div>" : "") +
       (p.id === "cafe" ? '<i class="note-fx n1"></i><i class="note-fx n2"></i><i class="note-fx n3"></i>' : "") +
       (DONE_MAP[p.id] ? '<i class="flag-fx" data-flag="' + p.id + '"></i>' : "") + "</div>";
   });
@@ -117,18 +114,20 @@
   new MutationObserver(syncNightSprites).observe(document.body, { attributes: true, attributeFilter: ["class"] });
   // Mây pixel art nằm ở phần trời phía trên, chuyển động chậm; ban đêm chỉ giữ ánh mây rất nhẹ.
   const sky = document.querySelector(".st-sky");
-  let clouds = "";
-  [
-    { x: 8,  y: 23, w: 132, d: -8 },
-    { x: 34, y: 17, w: 104, d: -3 },
-    { x: 57, y: 28, w: 150, d: -12 },
-    { x: 82, y: 20, w: 116, d: -5 }
-  ].forEach((c) => {
-    clouds += '<img class="st-cloud" src="' + IMG.cloud + '" alt="" style="left:' + c.x + '%;top:' + c.y + 'vh;width:' + c.w + 'px;animation-delay:' + c.d + 's">';
-  });
   let stars = "";
   for (let i = 0; i < 80; i++) stars += '<i class="star" style="left:' + (rnd(i * 3 + 1) * 100) + "%;top:" + (rnd(i * 7 + 2) * 58) + "%;width:" + (2 + Math.floor(rnd(i) * 3)) + "px;height:" + (2 + Math.floor(rnd(i) * 3)) + "px;animation-delay:" + (rnd(i * 5) * 3) + 's"></i>';
-  sky.innerHTML = clouds + stars;
+  sky.innerHTML = stars;
+  // Mây trôi một chiều (trái → phải): vào từ ngoài màn hình, trôi hết thì xóa và sinh đám mới
+  const still = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  function spawnCloud(progress) {
+    const el = document.createElement("img"), w = 96 + Math.random() * 64, dur = (window.innerWidth + w) / (38 + Math.random() * 22);
+    el.className = "st-cloud"; el.alt = ""; el.src = IMG.cloud;
+    el.style.cssText = "width:" + w + "px;top:" + (14 + Math.random() * 18) + "vh;--from:" + -w + "px;--to:100vw;animation-duration:" + dur + "s;animation-delay:" + -dur * progress + "s";
+    if (still) el.style.cssText += ";animation:none;left:" + progress * 100 + "%";
+    el.addEventListener("animationend", () => { el.remove(); spawnCloud(0); });
+    sky.appendChild(el);
+  }
+  [0.08, 0.34, 0.6, 0.85].forEach(spawnCloud);
   charEl.className = "hero-char"; charEl.innerHTML = '<img class="px" width="64" height="96" alt="">'; const charImg = charEl.firstChild; charImg.src = IMG.stand; world.appendChild(charEl);
   btn.className = "act-btn"; btn.hidden = true; $("street").appendChild(btn);
   world.style.width = WORLD + "px";
@@ -175,7 +174,7 @@
   places.addEventListener("click", (e) => {
     places.hidden = true;
     const w = e.target.closest("[data-walk]");
-    if (w) { S.target = PLACES.find((p) => p.id === w.dataset.walk).x; $("stHint").classList.add("off"); }   // nhân vật tự đi tới địa điểm
+    if (w) { S.x = PLACES.find((p) => p.id === w.dataset.walk).x; S.target = null; S.left = S.right = false; $("stHint").classList.add("off"); }   // dịch chuyển tức thì tới địa điểm
   });
   document.addEventListener("click", (e) => { if (!e.target.closest(".st-drop")) places.hidden = true; });
   window.addEventListener("blur", () => { S.left = S.right = false; });
@@ -184,6 +183,7 @@
     document.title = CITY_NAME + " • " + t("city_sub");
     document.querySelectorAll(".logo").forEach((l) => (l.innerHTML = "<span>" + CITY_NAME + '</span><span class="logo-sub"> • ' + t("city_sub") + "</span>"));
     setTitle(); buildMenu(); closePanel(); S.active = -1;
+    const bd = world.querySelector(".board"); if (bd) bd.textContent = t("n_head");
     world.querySelectorAll(".bld").forEach((b) => (b.querySelector(".sign").textContent = t("p_" + PLACES[+b.dataset.i].id)));
   });
 
@@ -216,6 +216,24 @@
   });
 
   // ---------- Vòng lặp ----------
+  const cars = [], CAR_SPEED = 430, CAR_SRC = ["#22d3ee", "#ef4444", "#fbbf24", "#e2e8f0"];
+  let carWait = 0.3;
+  function traffic(dt, vw) {
+    carWait -= dt;
+    const tail = cars[cars.length - 1], isBus = Math.random() < 0.18, w = isBus ? 160 : 96, from = S.cam - w - 20;
+    if (carWait <= 0 && cars.length < 4 && (!tail || tail.x > from + tail.w + 80)) {
+      const c = CAR_SRC[Math.floor(Math.random() * CAR_SRC.length)], day = isBus ? IMG.bus : IMG.car(c), night = isBus ? IMG.busNight : IMG.carNight(c);
+      const el = document.createElement("div"); el.className = "car"; el.style.cssText = "left:0;width:" + w + "px;bottom:calc(var(--gh) * .04)";
+      el.innerHTML = '<img class="px night-swap" alt="" data-day-src="' + day + '" data-night-src="' + night + '"><i class="beam"></i>';
+      el.firstChild.src = document.body.classList.contains("dark") ? night : day;
+      world.appendChild(el); cars.push({ el, x: from, w }); carWait = 0.9 + Math.random() * 1.8;
+    }
+    for (let i = cars.length - 1; i >= 0; i--) {
+      const c = cars[i]; c.x += CAR_SPEED * dt;
+      if (c.x > S.cam + vw + 40 || c.x < S.cam - vw - 400) { c.el.remove(); cars.splice(i, 1); }   // ra khỏi màn hình thì xóa
+      else c.el.style.transform = "translateX(" + c.x + "px)";
+    }
+  }
   function frame(ts) {
     requestAnimationFrame(frame);
     const on = homeOn();
@@ -237,6 +255,7 @@
     const vw = home.clientWidth || innerWidth, maxCam = Math.max(0, WORLD - vw);
     S.cam = Math.max(0, Math.min(maxCam, S.x - vw / 2));
     world.style.transform = "translateX(" + -S.cam + "px)";
+    traffic(dt, vw);
     mid.style.transform = "translateX(" + -S.cam * 0.5 + "px)";
     far.style.transform = "translateX(" + -S.cam * 0.25 + "px)";
     $("stEdgeL").style.opacity = S.cam > 20 ? 0.8 : 0; $("stEdgeR").style.opacity = S.cam < maxCam - 20 ? 0.8 : 0;

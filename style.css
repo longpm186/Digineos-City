@@ -1675,3 +1675,32 @@ body.fall-full { overflow: hidden; }
   .st-hint { top: calc(72px + env(safe-area-inset-top)); }
 }
 @media (max-height: 500px) { body[data-page="home"] .mini-bar { bottom: calc(92px + env(safe-area-inset-bottom)) !important; } .st-hint { display: none; } }
+
+/* ===== Mây một chiều, xe sinh/xóa bằng code, một vạch phân làn và vạch qua đường ===== */
+.st-sky .st-cloud { left: 0; animation-name: cloudmove; animation-timing-function: linear; animation-iteration-count: 1; animation-direction: normal; animation-fill-mode: both; }
+@keyframes cloudmove { from { transform: translateX(var(--from)); } to { transform: translateX(var(--to)); } }
+.st-world .car { animation: none; z-index: 2; }
+.st-ground::after { top: 77%; border-top: 3px dashed rgba(255, 255, 255, .55); }
+.road-crossing, body.dark .road-crossing { bottom: 0; top: auto; width: 96px; height: calc(var(--gh) * .45); z-index: 1; filter: none;
+  background: repeating-linear-gradient(180deg, var(--road) 0 6px, #f1f5f9 6px 15px, var(--road) 15px 19px); }
+
+/* ===== Thẻ nhạc nhỏ gọn ===== */
+.mini-bar:not(.collapsed) { width: 264px !important; padding: 10px; border-radius: 16px; }
+.mini-bar:not(.collapsed) .mini-inner { display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
+.mini-bar:not(.collapsed) .mini-info { display: flex; align-items: center; gap: 10px; min-width: 0; padding-right: 58px; }
+.mini-info .mini-dot { flex: 0 0 38px; width: 38px; height: 38px; }
+.mini-info > div:not(.mini-dot) { min-width: 0; flex: 1; }
+#miniTitle, #miniArtist { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#miniTitle { font-size: 13px; } #miniArtist { font-size: 11px; }
+.mini-bar:not(.collapsed) .mini-controls { display: flex; justify-content: center; align-items: center; gap: 22px; margin: 0; }
+.mini-controls button { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; width: 34px; height: 34px; padding: 0; }
+.mini-controls .mini-play { width: 40px; height: 40px; }
+.mini-controls #miniMin, .mini-controls #miniStop { position: absolute; top: 8px; width: 26px; height: 26px; font-size: 13px; line-height: 1; }
+.mini-controls #miniMin { right: 38px; } .mini-controls #miniStop { right: 8px; }
+.ytm-queue-header > * { white-space: nowrap; } .ytm-queue-count { font-size: .75rem; }
+@media (max-width: 640px), (max-height: 500px) {
+  /* Trên phố: đặt thẻ nhạc ở vùng trời phía trên để không che nhân vật và nút */
+  body[data-page="home"] .mini-bar { top: calc(74px + env(safe-area-inset-top)) !important; bottom: auto !important; right: 10px !important; }
+  body[data-page="home"].has-mini-bar .st-hint { display: none; }
+  #street > .act-btn { white-space: nowrap; max-width: calc(100vw - 172px); padding: 8px 12px; font-size: 12.5px; }
+}
