@@ -48,7 +48,7 @@
   const BOARD = [9, 13, 24, 10];
   const DONE_MAP = { play: ["act1"], tech: ["act2", "act3"], news: ["act4"] };
   const DONE = new Set();
-  try { JSON.parse(sessionStorage.getItem("done-acts") || "[]").forEach((x) => DONE.add(x)); } catch (e) { /* bỏ qua */ }
+  try { JSON.parse(localStorage.getItem("done-acts") || "[]").forEach((x) => DONE.add(x)); } catch (e) { /* bỏ qua */ }
   const BLD_ASSET = { bus: "bus", cafe: "cafe", lib: "library", play: "play", tech: "tech", news: "news" };
   const box = ([c, r, w, h]) => "left:" + c * PX + "px;top:" + r * PX + "px;width:" + w * PX + "px;height:" + h * PX + "px";
   // Tải trước ảnh để đổi khung đi bộ và đổi ngày/đêm không bị chớp
@@ -109,8 +109,6 @@
     });
   }
   syncNightSprites();
-  const themeLbl = () => { const b = document.getElementById("stTheme"); if (b) b.textContent = document.body.classList.contains("dark") ? "Sáng" : "Tối"; };
-  themeLbl(); new MutationObserver(themeLbl).observe(document.body, { attributes: true, attributeFilter: ["class"] });
   new MutationObserver(syncNightSprites).observe(document.body, { attributes: true, attributeFilter: ["class"] });
   // Mây pixel art nằm ở phần trời phía trên, chuyển động chậm; ban đêm chỉ giữ ánh mây rất nhẹ.
   const sky = document.querySelector(".st-sky");
@@ -119,13 +117,18 @@
   sky.innerHTML = stars;
   // Mây trôi một chiều (trái → phải): vào từ ngoài màn hình, trôi hết thì xóa và sinh đám mới
   const still = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  // Lớp mây riêng: nằm trước dãy nhà ở xa nhưng phía sau các tòa nhà tương tác được
+  const cloudBox = document.createElement("div");
+  cloudBox.className = "st-clouds";
+  $("street").insertBefore(cloudBox, world);
+  let cloudNo = 0;
   function spawnCloud(progress) {
-    const el = document.createElement("img"), w = 96 + Math.random() * 64, dur = (window.innerWidth + w) / (38 + Math.random() * 22);
+    const el = document.createElement("img"), w = 96 + Math.random() * 64, dur = (window.innerWidth + w) / (12 + Math.random() * 7);
     el.className = "st-cloud"; el.alt = ""; el.src = IMG.cloud;
-    el.style.cssText = "width:" + w + "px;top:" + (14 + Math.random() * 18) + "vh;--from:" + -w + "px;--to:100vw;animation-duration:" + dur + "s;animation-delay:" + -dur * progress + "s";
+    el.style.cssText = "width:" + w + "px;top:" + (cloudNo++ % 2 ? 7 + Math.random() * 7 : 18 + Math.random() * 12) + "vh;--from:" + -w + "px;--to:100vw;animation-duration:" + dur + "s;animation-delay:" + -dur * progress + "s";
     if (still) el.style.cssText += ";animation:none;left:" + progress * 100 + "%";
     el.addEventListener("animationend", () => { el.remove(); spawnCloud(0); });
-    sky.appendChild(el);
+    cloudBox.appendChild(el);
   }
   [0.08, 0.34, 0.6, 0.85].forEach(spawnCloud);
   charEl.className = "hero-char"; charEl.innerHTML = '<img class="px" width="64" height="96" alt="">'; const charImg = charEl.firstChild; charImg.src = IMG.stand; world.appendChild(charEl);
@@ -139,7 +142,7 @@
 
   // ---------- Bảng điều khiển / hộp thoại ----------
   const panel = $("stPanel"), card = $("stCard");
-  function openPanel(htmlStr) { card.innerHTML = htmlStr; panel.hidden = false; $("stHint").classList.add("off"); }
+  function openPanel(htmlStr) { card.classList.remove("is-lift"); card.innerHTML = htmlStr; panel.hidden = false; $("stHint").classList.add("off"); }
   function closePanel() { panel.hidden = true; }
   const closeBtn = '<button type="button" data-close>Đóng</button>';
   function busPanel() {
@@ -153,10 +156,26 @@
       '<div class="n-cols"><div><h4>' + t("n_bus") + '</h4><ul class="n-routes">' + routes + "</ul></div><div><h4>" + t("n_tip") + '</h4><p class="n-tip">“' + esc(tip) + '”</p></div></div>' +
       '<div class="n-foot">' + esc(t("n_foot", { c: CITY_NAME })) + '</div></div><div class="st-row"><button type="button" data-close>' + t("close") + "</button></div>");
   }
-  function choicePanel(p) {
-    openPanel("<h3>" + esc(t("p_" + p.id)) + '</h3><div class="sub">' + t("choose") + '</div><div class="st-row" style="justify-content:flex-start">' +
-      p.choices.map(([pg]) => '<button type="button" class="main" data-page="' + pg + '">' + t("c_" + pg) + "</button>").join("") + '<button type="button" data-close>' + t("close") + "</button></div>");
+  function choicePanel() {
+    const floor = (no, page) => '<button type="button" class="floor" data-floor="' + no + '" data-to="' + page + '"><span class="fl-no">' + no + "</span><span><b>" + t("l_" + no) + "</b><small>" + t("l_" + no + "s") + "</small></span>" + (DONE.has(page) ? "<i>" + t("l_done") + "</i>" : "") + "</button>";
+    openPanel('<div class="lift"><div class="lift-head"><span>' + t("l_title") + '</span><b class="lift-led">G</b></div><p class="lift-hint">' + t("l_pick") + "</p>" + floor(2, "act3") + floor(1, "act2") +
+      '<div class="floor lobby"><span class="fl-no">G</span><span><b>' + t("l_g") + '</b></span></div><button type="button" class="lift-out" data-close>' + t("l_out") + '</button><div class="lift-doors"><i></i><i></i></div></div>');
+    card.classList.add("is-lift");
   }
+  function rideTo(b) {
+    const lift = card.querySelector(".lift");
+    if (!lift || lift.classList.contains("moving")) return;
+    lift.classList.add("moving"); b.classList.add("lit");
+    const led = lift.querySelector(".lift-led");
+    setTimeout(() => (led.textContent = "1"), 450);
+    if (b.dataset.floor === "2") setTimeout(() => (led.textContent = "2"), 800);
+    setTimeout(() => { if (!panel.hidden && home.classList.contains("active")) { closePanel(); showPage(b.dataset.to); } }, 1150);
+  }
+  panel.addEventListener("click", (e) => { const f = e.target.closest("[data-to]"); if (f) rideTo(f); });
+  document.addEventListener("keydown", (e) => {
+    if (panel.hidden || (e.key !== "1" && e.key !== "2")) return;
+    const f = card.querySelector('[data-floor="' + e.key + '"]'); if (f) rideTo(f);
+  });
   function act(p) {
     if (!p) return;
     $("stHint").classList.add("off");
@@ -275,7 +294,7 @@
   }
   window.markDone = (id) => {
     DONE.add(id);
-    try { sessionStorage.setItem("done-acts", JSON.stringify([...DONE])); } catch (e) { /* bỏ qua */ }
+    try { localStorage.setItem("done-acts", JSON.stringify([...DONE])); } catch (e) { /* bỏ qua */ }
     showFlags();
   };
   showFlags();

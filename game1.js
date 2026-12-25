@@ -67,7 +67,7 @@
   function loop(tt) {
     if (!st || st.done) return;
     requestAnimationFrame(loop);
-    if (!page.classList.contains("active")) { menu(); return; }          // rời khỏi trang: hủy ván
+    if (!page.classList.contains("active") || root.hidden) { menu(); return; }          // rời khỏi trang: hủy ván
     if (st.paused) { st.last = tt; return; }
     const dt = Math.min(0.05, (tt - st.last) / 1000); st.last = tt;
     const v = (st.right ? 1 : 0) - (st.left ? 1 : 0);

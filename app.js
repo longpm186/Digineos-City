@@ -77,7 +77,6 @@ function applyTheme(mode) {
   const isDark = mode === "dark";
   document.body.classList.toggle("dark", isDark);
   themeToggle.textContent = isDark ? "Sáng" : "Tối";
-  const stT = document.getElementById("stTheme"); if (stT) stT.textContent = isDark ? "Sáng" : "Tối";
   safeStore.set("localStorage", "theme-mode", mode);
 }
 applyTheme(safeStore.get("localStorage", "theme-mode") || "light");
@@ -491,7 +490,7 @@ function createQuiz(rootId, type) {
   }
 
   const SK = "quiz-" + type;
-  const saveQ = () => safeStore.set("localStorage", SK, JSON.stringify({ n: DATA.length, order, answers, submitted }));
+  const saveQ = () => safeStore.set("localStorage", SK, JSON.stringify({ n: DATA.length, v: JSON.stringify(DATA).length, order, answers, submitted }));
   function resetState(doShuffle, keepOrder) {
     submitted = false; warned = false; current = 0;
     main.classList.remove("locked"); sideScore.style.display = "none"; btnSubmit.disabled = false;
@@ -519,7 +518,7 @@ function createQuiz(rootId, type) {
   (function () {
     let s = null; try { s = JSON.parse(safeStore.get("localStorage", SK)); } catch (e) { /* bỏ qua */ }
     resetState(false, false);
-    if (s && s.n === DATA.length && Array.isArray(s.order) && s.order.length === DATA.length && Array.isArray(s.answers)) {
+    if (s && s.n === DATA.length && s.v === JSON.stringify(DATA).length && Array.isArray(s.order) && s.order.length === DATA.length && Array.isArray(s.answers)) {
       order = s.order; answers = s.answers; render();
       if (s.submitted) { warned = true; submit(); } else saveQ();
     }

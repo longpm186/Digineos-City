@@ -63,3 +63,5 @@ function applyLang() {
   LANG_HOOKS.forEach((f) => f());
 }
 function setLang(l) { LANG = l === "en" ? "en" : "vi"; try { localStorage.setItem("lang", LANG); } catch (e) { /* bỏ qua */ } applyLang(); }
+Object.assign(I18N.vi, { l_title: "THANG MÁY • Tòa công nghệ", l_2: "Phòng phân tích tình huống", l_2s: "Đúng / Sai • 4 tình huống", l_1: "Phòng khảo thí", l_1s: "Trắc nghiệm • 15 câu", l_g: "Sảnh • bạn đang ở đây", l_done: "✔ Đã xong", l_out: "Rời tòa nhà", l_pick: "Chọn tầng (hoặc bấm phím 1, 2)" });
+Object.assign(I18N.en, { l_title: "ELEVATOR • Tech Tower", l_2: "Case Analysis Room", l_2s: "True / False • 4 cases", l_1: "Exam Room", l_1s: "Quiz • 15 questions", l_g: "Lobby • you are here", l_done: "✔ Done", l_out: "Leave the building", l_pick: "Choose a floor (or press 1, 2)" });

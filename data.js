@@ -81,36 +81,36 @@ const TF_DATA = [
     stem: "Giao tiếp trong không gian mạng đã trở thành một phần không thể thiếu trong cuộc sống hiện đại. Các nền tảng trực tuyến hỗ trợ học tập, làm việc và kết nối xã hội một cách hiệu quả, đồng thời mang đến những công cụ đa dạng để người dùng lựa chọn. Tuy nhiên, không gian mạng cũng có những hạn chế nhất định. Dưới đây là các nhận định về giao tiếp trong không gian mạng:",
     items: [
       { s: "Giao tiếp trong không gian mạng giúp mở rộng mạng lưới quan hệ xã hội, kết nối với nhiều người có cùng sở thích.", a: true },
-      { s: "Giao tiếp trực tuyến luôn đảm bảo tính bảo mật và không bao giờ bị xâm phạm quyền riêng tư.", a: false },
       { s: "Các công cụ trực tuyến như hội nghị truyền hình giúp tiết kiệm thời gian và chi phí, đặc biệt trong môi trường công việc.", a: true },
-      { s: "Giao tiếp trực tuyến hoàn toàn thay thế được giao tiếp trực tiếp trong mọi tình huống.", a: false }
+      { s: "Giao tiếp trực tuyến không thể thay thế hoàn toàn giao tiếp trực tiếp trong mọi tình huống.", a: true },
+      { s: "Giao tiếp trực tuyến luôn đảm bảo tính bảo mật và không bao giờ bị xâm phạm quyền riêng tư.", a: false }
     ]
   },
   {
     stem: "Một tài khoản có tên \"Góc nhìn thẳng thắn\" đăng bài kèm ảnh chụp màn hình đoạn chat riêng (đã làm mờ một phần số điện thoại nhưng giữ nguyên ảnh đại diện và họ tên) tố cáo một học sinh khóa dưới gian lận trong cuộc thi trực tuyến. Bài viết thu hút hàng nghìn lượt chia sẻ; nhiều người dùng tài khoản phụ vào đe dọa, sỉ nhục gia đình học sinh đó. Khi bị nhắc nhở, chủ tài khoản lập luận: \"Tôi chỉ phản ánh sự thật vì công bằng chung, còn chuyện người khác chửi bới là do họ tự phát.\"",
     items: [
-      { s: "Việc che một phần số điện thoại nhưng giữ nguyên họ tên và ảnh đại diện vẫn có thể không đủ để bảo vệ quyền riêng tư và danh dự cá nhân của người bị nhắc tới.", a: true },
-      { s: "Vì mục đích của bài viết là đấu tranh chống gian lận nên hành vi đăng công khai đoạn chat riêng tư không vi phạm chuẩn mực ứng xử nhân văn trên không gian mạng.", a: false },
+      { s: "Việc che một phần số điện thoại nhưng giữ nguyên họ tên và ảnh đại diện là đã hoàn toàn đủ để bảo vệ quyền riêng tư và danh dự cá nhân của người bị nhắc tới.", a: false },
       { s: "Lập luận \"người khác chửi bới là do họ tự phát\" cho thấy người đăng chưa nhận thức đầy đủ về hiệu ứng đám đông và trách nhiệm khơi mào làn sóng công kích trong môi trường số.", a: true },
+      { s: "Vì mục đích của bài viết là đấu tranh chống gian lận nên hành vi đăng công khai đoạn chat riêng tư không vi phạm chuẩn mực ứng xử nhân văn trên không gian mạng.", a: false },
       { s: "Tính ẩn danh hoặc nửa ẩn danh giúp tăng mức độ an toàn cho người tố giác, đồng thời tự động làm tăng độ tin cậy của thông tin được đăng tải.", a: false }
     ]
   },
   {
-    stem: "",
+    stem: "Trong giao tiếp trực tuyến hiện nay:",
     items: [
-      { s: "Việc thiếu vắng các tín hiệu phi ngôn ngữ (nét mặt, ánh mắt, cử chỉ, giọng điệu) trong văn bản trực tuyến là nguyên nhân khách quan làm gia tăng nguy cơ hiểu lầm về thái độ hoặc ý định của người gửi.", a: true },
       { s: "Tính dễ giấu mặt và khả năng tạo tài khoản giả mạo trong không gian mạng chỉ ảnh hưởng đến vấn đề an ninh mạng, không làm suy giảm sự tin cậy trong giao tiếp xã hội.", a: false },
+      { s: "Sự phong phú của các biểu tượng cảm xúc (emoji) hiện nay đã thay thế hoàn toàn vai trò của tín hiệu phi ngôn ngữ trong giao tiếp mặt đối mặt.", a: false },
       { s: "Khi giao tiếp qua các công cụ trực tuyến, dữ liệu và quyền riêng tư của người dùng vẫn có nguy cơ bị lộ lọt, cắt ghép hoặc phát tán ngoài tầm kiểm soát.", a: true },
-      { s: "Sự phong phú của các biểu tượng cảm xúc (emoji) hiện nay đã thay thế hoàn toàn vai trò của tín hiệu phi ngôn ngữ trong giao tiếp mặt đối mặt.", a: false }
+      { s: "Việc thiếu vắng các tín hiệu phi ngôn ngữ (nét mặt, ánh mắt, cử chỉ, giọng điệu) trong văn bản trực tuyến là nguyên nhân khách quan làm gia tăng nguy cơ hiểu lầm về thái độ hoặc ý định của người gửi.", a: true }
     ]
   },
   {
     stem: "Bác của An chia sẻ vào nhóm chat gia đình một bài viết từ trang cá nhân không rõ nguồn gốc với tiêu đề \"Uống nước lá X liên tục 3 ngày khỏi hẳn bệnh dạ dày\". Thấy mọi người bắt đầu khen hay và hỏi cách làm, An lo lắng muốn lên tiếng khuyên mọi người nên kiểm chứng lại thông tin.",
     items: [
-      { s: "An nên bình tĩnh phản hồi bằng ngôn từ lịch sự, lễ phép và gợi ý mọi người tham khảo ý kiến bác sĩ hoặc các trang y tế chính thống trước khi áp dụng.", a: true },
       { s: "Để bác không tự ái và giữ không khí hòa thuận trong gia đình, An nên im lặng hoặc thả tim đồng tình dù biết thông tin đó có thể gây hại.", a: false },
+      { s: "An nên bình tĩnh phản hồi bằng ngôn từ lịch sự, lễ phép và gợi ý mọi người tham khảo ý kiến bác sĩ hoặc các trang y tế chính thống trước khi áp dụng.", a: true },
       { s: "Việc kiểm chứng thông tin trước khi tin theo và chia sẻ là đặc biệt quan trọng đối với các chủ đề liên quan trực tiếp đến sức khỏe, an toàn của người thân.", a: true },
-      { s: "Vì đây là nhóm chat kín chỉ có người trong gia đình nên việc chia sẻ thông tin chưa xác thực không được xem là thiếu trách nhiệm trong không gian mạng.", a: false }
+      { s: "Dù đây là nhóm chat kín chỉ có người trong gia đình nhưng việc chia sẻ thông tin chưa xác thực vẫn được xem là thiếu trách nhiệm trong không gian mạng.", a: true }
     ]
   }
 ];
