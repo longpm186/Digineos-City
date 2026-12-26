@@ -74,7 +74,7 @@ Object.assign(I18N.en, { a_name: "60-Second Admin", a_rule: "You are the admin o
       st.note = t("a_no") + ": " + t("a" + m[2]) + ". " + why;
       st.wrong.push("“" + m[L()] + "” → " + t("a" + m[2]) + ". " + why);
     }
-    st.good = right;
+    st.good = right; window.sfx && sfx(right ? "good" : "bad");
     if (++st.i >= st.q.length || st.mood <= 0) return finish();
     draw();
   }

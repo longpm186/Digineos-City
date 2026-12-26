@@ -26,7 +26,7 @@ function showPage(pageId, fromHistory) {
   if (!PAGE_IDS.includes(pageId)) pageId = "home";
   const changed = pageId !== currentPageId;
   currentPageId = pageId;
-  document.body.dataset.page = pageId;
+  document.body.dataset.view = pageId;
   document.querySelectorAll(".page").forEach((p) => p.classList.remove("active"));
   const target = document.getElementById("page-" + pageId);
   if (target) target.classList.add("active");
@@ -586,6 +586,7 @@ function createInvestigation(rootId) {
     const base = flags ? found / flags : (wrong === 0 ? 1 : 0);
     const pts = (v === c.verdict ? 2 : 0) + Math.max(0, base - 0.25 * wrong);
     results.push({ pts, ok: v === c.verdict, found, flags });
+    window.sfx && sfx(v === c.verdict ? "good" : "bad");
     root.querySelectorAll(".inv-v").forEach((b) => {
       b.disabled = true;
       if (b.dataset.v === c.verdict) b.classList.add("right");
@@ -641,4 +642,4 @@ createInvestigation("inv-app");
   document.getElementById("miniStop").addEventListener("click", (e) => { e.stopPropagation(); ytmAudio.pause(); ytmAudio.currentTime = 0; bar.classList.remove("collapsed"); syncMiniBar(); });
   document.getElementById("miniDot").addEventListener("click", (e) => { if (bar.classList.contains("collapsed")) { e.stopPropagation(); bar.classList.remove("collapsed"); } });
 })();
-document.body.dataset.page = currentPageId;
+document.body.dataset.view = currentPageId;

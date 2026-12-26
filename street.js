@@ -168,6 +168,7 @@
     lift.classList.add("moving"); b.classList.add("lit");
     const led = lift.querySelector(".lift-led");
     setTimeout(() => (led.textContent = "1"), 450);
+    setTimeout(() => window.sfx && sfx("ding"), 850);
     if (b.dataset.floor === "2") setTimeout(() => (led.textContent = "2"), 800);
     setTimeout(() => { if (!panel.hidden && home.classList.contains("active")) { closePanel(); showPage(b.dataset.to); } }, 1150);
   }
@@ -265,6 +266,7 @@
       const d = S.target - S.x;
       if (Math.abs(d) < 6) { S.x = S.target; S.target = null; } else v = Math.sign(d);
     }
+    if (v && ts - (S.step || 0) > 270) { S.step = ts; window.sfx && sfx("step"); }
     if (v) { S.x = Math.max(40, Math.min(WORLD - 40, S.x + v * SPEED * dt)); S.dir = v; }
     world.classList.toggle("music-on", typeof ytmAudio !== "undefined" && !ytmAudio.paused);
     charEl.classList.toggle("walk", !!v);
@@ -277,7 +279,6 @@
     traffic(dt, vw);
     mid.style.transform = "translateX(" + -S.cam * 0.5 + "px)";
     far.style.transform = "translateX(" + -S.cam * 0.25 + "px)";
-    $("stEdgeL").style.opacity = S.cam > 20 ? 0.8 : 0; $("stEdgeR").style.opacity = S.cam < maxCam - 20 ? 0.8 : 0;
     const a = PLACES.find((p) => Math.abs(S.x - p.x) <= p.w / 2 + 30) || null;
     if (a !== S.active) {
       S.active = a;
@@ -293,6 +294,7 @@
     ALL_DONE = all; setTitle();
   }
   window.markDone = (id) => {
+    setTimeout(() => window.sfx && sfx("win"), 250);
     DONE.add(id);
     try { localStorage.setItem("done-acts", JSON.stringify([...DONE])); } catch (e) { /* bỏ qua */ }
     showFlags();

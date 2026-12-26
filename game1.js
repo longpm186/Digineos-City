@@ -52,7 +52,7 @@
     root.querySelector("#fc").textContent = "Combo x" + st.combo;
     root.querySelector("#fp").textContent = t("g_card") + " " + Math.min(st.spawned, TOTAL) + "/" + TOTAL;
   }
-  function say(msg, ok) { st.toast.textContent = msg; st.toast.className = "fall-toast show " + (ok ? "ok" : "no"); st.toastT = performance.now(); }
+  function say(msg, ok) { window.sfx && sfx(ok ? "good" : "bad"); st.toast.textContent = msg; st.toast.className = "fall-toast show " + (ok ? "ok" : "no"); st.toastT = performance.now(); }
 
   function resolve(c, caught) {
     st.resolved++; c.el.remove(); st.cards.splice(st.cards.indexOf(c), 1);

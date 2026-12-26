@@ -64,7 +64,7 @@
     [/^Bạn làm đúng (\d+)\/(\d+) (câu|ý)$/, (m, a, b, u) => "You got " + a + "/" + b + " " + V[u] + " right"],
     [/^(🔎 )?Hồ sơ (\d+)\/(\d+)$/, "$1Case $2/$3"], [/^(✔ Kết luận chính xác|✘ Chưa đúng): đây là “(.+)”\.$/, (m, h, x) => (h[0] === "✔" ? "✔ Correct" : "✘ Not quite") + ": this is “" + (V[x] || x) + "”."],
     [/^Bạn tìm đúng (\d+)\/(\d+) dấu hiệu(?:, bấm nhầm (\d+) chỗ)?\.?$/, (m, a, b, w) => "You found " + a + "/" + b + " red flags" + (w ? ", " + w + " wrong taps" : "") + "."],
-    [/^Kết luận đúng (\d+)\/(\d+) hồ sơ • Phát hiện đúng (\d+)\/(\d+) dấu hiệu$/, "Correct verdicts $1/$2 • Red flags found $3/$4"], [/^Tác giả: (.+)$/, "Author: $1"]
+    [/^Kết luận đúng (\d+)\/(\d+) hồ sơ • Phát hiện đúng (\d+)\/(\d+) dấu hiệu$/, "Correct verdicts $1/$2 • Red flags found $3/$4"], [/^Tác giả: (.+)$/, "Author: $1"], [/^Thực hiện bởi Nhóm 3: (.+)$/, "Made by Group 3: $1"]
   ];
   function translate(s) {
     const k = s.trim(); if (!k) return null;
