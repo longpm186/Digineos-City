@@ -46,9 +46,6 @@
   // Vị trí biển tên trong ảnh (điểm ảnh gốc: cột, hàng, rộng, cao) để chữ HTML nằm đúng trên bảng vẽ sẵn
   const SIGN = { bus: [2, 5, 38, 4], cafe: [2, 11, 46, 8], lib: [5, 9, 48, 6], play: [3, 6, 49, 12], tech: [5, 9, 50, 9], news: [4, 9, 50, 7] };
   const BOARD = [9, 13, 24, 10];
-  const DONE_MAP = { play: ["act1"], tech: ["act2", "act3"], news: ["act4"] };
-  const DONE = new Set();
-  try { JSON.parse(localStorage.getItem("done-acts") || "[]").forEach((x) => DONE.add(x)); } catch (e) { /* bỏ qua */ }
   const BLD_ASSET = { bus: "bus", cafe: "cafe", lib: "library", play: "play", tech: "tech", news: "news" };
   const box = ([c, r, w, h]) => "left:" + c * PX + "px;top:" + r * PX + "px;width:" + w * PX + "px;height:" + h * PX + "px";
   // Tải trước ảnh để đổi khung đi bộ và đổi ngày/đêm không bị chớp
@@ -62,8 +59,7 @@
   const charEl = document.createElement("div"), btn = document.createElement("button");
   const S = { x: PLACES[0].x, dir: 1, target: null, left: false, right: false, cam: 0, active: null, wasHome: null, last: 0 };
 
-  let ALL_DONE = false;
-  function setTitle() { $("stTitle").innerHTML = "<b>" + CITY_NAME + "</b><small>" + t("city_sub") + (ALL_DONE ? " ✓" : "") + "</small>"; }
+  function setTitle() { $("stTitle").innerHTML = "<b>" + CITY_NAME + "</b><small>" + t("city_sub") + "</small>"; }
   document.title = CITY_NAME + " • " + t("city_sub");
   document.querySelectorAll(".logo").forEach((l) => (l.innerHTML = "<span>" + CITY_NAME + '</span><span class="logo-sub"> • ' + t("city_sub") + "</span>"));
   setTitle();
@@ -98,7 +94,7 @@
       '<div class="sign" style="' + box(SIGN[p.id]) + '">' + t("p_" + p.id) + "</div>" +
       (b ? '<div class="board" style="' + box(BOARD) + '">' + t("n_head") + "</div>" : "") +
       (p.id === "cafe" ? '<i class="note-fx n1"></i><i class="note-fx n2"></i><i class="note-fx n3"></i>' : "") +
-      (DONE_MAP[p.id] ? '<i class="flag-fx" data-flag="' + p.id + '"></i>' : "") + "</div>";
+      "</div>";
   });
   world.innerHTML = html;
   function syncNightSprites() {
@@ -157,25 +153,35 @@
       '<div class="n-foot">' + esc(t("n_foot", { c: CITY_NAME })) + '</div></div><div class="st-row"><button type="button" data-close>' + t("close") + "</button></div>");
   }
   function choicePanel() {
-    const floor = (no, page) => '<button type="button" class="floor" data-floor="' + no + '" data-to="' + page + '"><span class="fl-no">' + no + "</span><span><b>" + t("l_" + no) + "</b><small>" + t("l_" + no + "s") + "</small></span>" + (DONE.has(page) ? "<i>" + t("l_done") + "</i>" : "") + "</button>";
-    openPanel('<div class="lift"><div class="lift-head"><span>' + t("l_title") + '</span><b class="lift-led">G</b></div><p class="lift-hint">' + t("l_pick") + "</p>" + floor(2, "act3") + floor(1, "act2") +
-      '<div class="floor lobby"><span class="fl-no">G</span><span><b>' + t("l_g") + '</b></span></div><button type="button" class="lift-out" data-close>' + t("l_out") + '</button><div class="lift-doors"><i></i><i></i></div></div>');
+    const here = home.classList.contains("active") ? "home" : document.body.dataset.view;
+    const floor = (no, page) => '<button type="button" class="floor' + (here === page ? " here" : "") + (no === "G" ? " lobby" : "") + '" data-floor="' + no + '" data-to="' + page + '"' + (here === page ? " disabled" : "") + '><span class="fl-no">' + no + "</span><span><b>" +
+      t(no === "G" ? (here === "home" ? "l_g" : "l_exit") : "l_" + no) + "</b>" + (no === "G" ? "" : "<small>" + t("l_" + no + "s") + (here === page ? " • " + t("l_here") : "") + "</small>") + "</span></button>";
+    openPanel('<div class="lift"><div class="lift-head"><span>' + t("l_title") + '</span><b class="lift-led">' + (here === "act3" ? "2" : here === "act2" ? "1" : "G") + '</b></div><p class="lift-hint">' + t("l_pick") + "</p>" +
+      floor("2", "act3") + floor("1", "act2") + floor("G", "home") + '<button type="button" class="lift-out" data-close>' + t(here === "home" ? "l_out" : "close") + '</button><div class="lift-doors"><i></i><i></i></div></div>');
     card.classList.add("is-lift");
   }
   function rideTo(b) {
     const lift = card.querySelector(".lift");
     if (!lift || lift.classList.contains("moving")) return;
     lift.classList.add("moving"); b.classList.add("lit");
-    const led = lift.querySelector(".lift-led");
-    setTimeout(() => (led.textContent = "1"), 450);
+    const led = lift.querySelector(".lift-led"), target = b.dataset.floor, from = led.textContent;
+    if (target === "2" && from === "G") setTimeout(() => (led.textContent = "1"), 450);
+    setTimeout(() => (led.textContent = target), 800);
     setTimeout(() => window.sfx && sfx("ding"), 850);
-    if (b.dataset.floor === "2") setTimeout(() => (led.textContent = "2"), 800);
-    setTimeout(() => { if (!panel.hidden && home.classList.contains("active")) { closePanel(); showPage(b.dataset.to); } }, 1150);
+    setTimeout(() => {
+      if (panel.hidden) return;
+      closePanel();
+      if (b.dataset.to === "home") { S.x = PLACES.find((p) => p.id === "tech").x; S.target = null; }   // ra khỏi thang: đứng trước tòa nhà
+      showPage(b.dataset.to);
+    }, 1150);
   }
+  document.body.appendChild(panel);   // để bảng thang máy hiện được ở cả các trang trong tòa nhà
+  document.addEventListener("click", (e) => { if (e.target.closest(".lift-btn")) choicePanel(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !panel.hidden) closePanel(); });
   panel.addEventListener("click", (e) => { const f = e.target.closest("[data-to]"); if (f) rideTo(f); });
   document.addEventListener("keydown", (e) => {
-    if (panel.hidden || (e.key !== "1" && e.key !== "2")) return;
-    const f = card.querySelector('[data-floor="' + e.key + '"]'); if (f) rideTo(f);
+    if (panel.hidden || !["1", "2", "g", "G"].includes(e.key)) return;
+    const f = card.querySelector('[data-floor="' + e.key.toUpperCase() + '"]:not(:disabled)'); if (f) rideTo(f);
   });
   function act(p) {
     if (!p) return;
@@ -288,18 +294,7 @@
       if (a) { btn.innerHTML = t("b_" + a.id) + "<small>" + t("key") + "</small>"; }
     }
   }
-  function showFlags() {
-    world.querySelectorAll(".flag-fx").forEach((f) => f.classList.toggle("on", DONE_MAP[f.dataset.flag].every((x) => DONE.has(x))));
-    const all = ["act1", "act2", "act3", "act4"].every((x) => DONE.has(x));
-    ALL_DONE = all; setTitle();
-  }
-  window.markDone = (id) => {
-    setTimeout(() => window.sfx && sfx("win"), 250);
-    DONE.add(id);
-    try { localStorage.setItem("done-acts", JSON.stringify([...DONE])); } catch (e) { /* bỏ qua */ }
-    showFlags();
-  };
-  showFlags();
+  window.markDone = () => { setTimeout(() => window.sfx && sfx("win"), 250); };   // chỉ phát nhạc hoàn thành
   window.PX_IMG = IMG;   // chia sẻ sprite pixel cho minigame
   requestAnimationFrame(frame);
 })();

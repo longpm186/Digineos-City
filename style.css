@@ -1150,15 +1150,12 @@ body.dark .fall-arena { background: linear-gradient(#0b1026, #312e81); }
 /* ===== Biển tên, nốt nhạc, cờ hoàn thành ===== */
 .st-world .bld .sign { position: absolute; border: 0; padding: 0; font: 700 11px/1.15 var(--font-mono); letter-spacing: 0; display: flex; align-items: center; justify-content: center; text-align: center; overflow: hidden; }
 .st-world .bld .board { top: auto; right: auto; background: none; font: 700 10px/1.25 var(--font-mono); }
-.note-fx, .flag-fx { position: absolute; display: none; pointer-events: none; image-rendering: pixelated; }
+.note-fx { position: absolute; display: none; pointer-events: none; image-rendering: pixelated; }
 .note-fx { width: 32px; height: 48px; bottom: 100%; background: url(assets/animations/music_notes.png) 0 0 / 128px 48px no-repeat; animation: notes .8s steps(4) infinite, rise 2.4s ease-out infinite; opacity: 0; }
 .note-fx.n1 { left: 18%; } .note-fx.n2 { left: 46%; animation-delay: 0s, .8s; } .note-fx.n3 { left: 72%; animation-delay: 0s, 1.6s; }
 .music-on .note-fx { display: block; }
 @keyframes notes { to { background-position: -128px 0; } }
 @keyframes rise { 0% { transform: translateY(14px); opacity: 0; } 25% { opacity: 1; } 100% { transform: translateY(-34px); opacity: 0; } }
-.flag-fx { width: 48px; height: 48px; bottom: 100%; left: calc(50% - 24px); background: url(assets/animations/check_flag.png) 0 0 / 144px 48px no-repeat; animation: flag .9s steps(3) infinite; }
-.flag-fx.on { display: block; }
-@keyframes flag { to { background-position: -144px 0; } }
 
 /* ===== Thanh đầu trang gọn, thẻ nhạc nhỏ, bầu trời sao, đèn ===== */
 .menu-toggle, .mobile-drawer { display: none !important; }
@@ -1455,3 +1452,11 @@ button.floor:hover, button.floor:focus-visible, .floor.lit { background: #0e7490
 .ad-b kbd { display: block; font: 700 10px var(--font-mono); opacity: .8; }
 @media (hover: none) { .ad-b kbd { display: none; } }
 .set-vol { width: 130px; accent-color: var(--primary); }
+
+/* ===== Thang máy trong tòa nhà ===== */
+body > .st-panel { position: fixed; z-index: 3500; }
+.lift-btn { display: none; align-items: center; gap: 6px; font: 700 14px var(--font-body); background: var(--primary); color: #fff; border: 0; border-radius: 10px; padding: 9px 16px; cursor: pointer; white-space: nowrap; }
+body[data-view="act2"] .lift-btn, body[data-view="act3"] .lift-btn { display: inline-flex; }
+body[data-view="act2"] .back-city, body[data-view="act3"] .back-city { display: none; }
+.floor:disabled { cursor: default; opacity: .65; }
+.floor.lobby:not(:disabled) { cursor: pointer; opacity: 1; }
